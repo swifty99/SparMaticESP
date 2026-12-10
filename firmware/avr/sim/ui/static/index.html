@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>sparsim</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <b>sparsim</b>
+  <label>Firmware <select id="fw"></select></label>
+  <button id="restart" title="Firmware neu starten (R)">Neustart</button>
+  <span id="fwinfo"></span>
+  <span id="conn" class="bad">getrennt</span>
+</header>
+<div id="fault" hidden><span id="faulttext"></span> <button id="faultack">quittieren</button></div>
+<main>
+  <section id="device">
+    <svg id="lcd" viewBox="0 0 400 190" aria-label="LCD"></svg>
+    <div id="keys">
+      <button class="key" data-key="menu" title="M, halten = lang">MENU</button>
+      <button class="key" data-key="time" title="T, halten = lang">TIME</button>
+      <button class="key" data-key="ok" title="O / Enter, halten = lang">OK</button>
+    </div>
+    <div id="wheelbox">
+      <svg id="wheel" viewBox="-60 -60 120 120" tabindex="0" aria-label="Drehrad (Mausrad, Ziehen, Pfeiltasten)"></svg>
+      <span id="encinfo">Drehrad: Mausrad, Ziehen, ←↓ / ↑→</span>
+    </div>
+    <div id="lcdtext"></div>
+  </section>
+  <section id="valvebox">
+    <svg id="valve" viewBox="0 0 120 300" aria-label="Ventil"></svg>
+    <div id="valveinfo"></div>
+  </section>
+  <section id="side">
+    <fieldset>
+      <legend>Zeit</legend>
+      <div id="simtime">–</div>
+      <button id="pause" title="Leertaste">Pause</button>
+      <span id="factors"></span>
+    </fieldset>
+    <fieldset id="sliders">
+      <legend>Umgebung</legend>
+      <label>Raumtemperatur <input type="range" id="temp" min="0" max="40" step="0.5" data-key="temp"> <output></output> °C</label>
+      <label>VBAT <input type="range" id="vbat" min="2.0" max="3.2" step="0.05" data-key="vbat"> <output></output> V</label>
+      <label>Link-Kapazität <input type="range" id="link_c_pf" min="10" max="500" step="10" data-key="link_c_pf"> <output></output> pF</label>
+    </fieldset>
+    <fieldset id="logbox">
+      <legend>Ereignisse</legend>
+      <input id="filter" placeholder="Filter (Regex)">
+      <label><input type="checkbox" id="quiet" checked> time/ok/pos ausblenden</label>
+      <pre id="log"></pre>
+    </fieldset>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

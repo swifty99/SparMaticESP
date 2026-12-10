@@ -26,3 +26,8 @@
 - [x] 6.2 Tempo dl8dtl vorher/nachher messen → `kb/notes/avr-simulator.md`
 - [x] 6.3 Echtzeitmodus: `realtime <faktor>|max|off`, `pause`, `resume`, Befehle während des Laufs (stdin poll); README
 - [x] 6.4 Tests: Power-Save/Idle, Echtzeit und Pause (pytest)
+
+## 7. Browser-UI
+- [x] 7.1 Bridge `sim/ui/` (aiohttp, nur localhost): sparsim im Echtzeitmodus, Firmware-Wahl mit f_cpu, WebSocket Ereignisse ↔ Befehle, Neustart
+- [x] 7.2 Statische Seite (Vanilla JS/SVG): LCD-Segmente aus `data/lcd-comet.json`, Tasten/Drehrad/Tastatur, Ventil, Regler, Zeitsteuerung, Log, Fault-Anzeige
+- [x] 7.3 pytest für die Bridge (Befehl → Antwort, LCD-Ereignis), manuelle Prüfung im Browser; README-Abschnitt „UI“

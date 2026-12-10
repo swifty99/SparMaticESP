@@ -54,6 +54,25 @@ Der Simulator SHALL die Simulationszeit wahlweise an die Wanduhr koppeln (Faktor
 - **WHEN** der Lauf pausiert ist
 - **THEN** steht die Simulationszeit, bis er fortgesetzt wird; Befehle werden weiter beantwortet
 
+### Requirement: Browser-UI
+Der Simulator SHALL eine lokale Browser-Oberfläche bieten, die eine wählbare Firmware im Echtzeitmodus laufen lässt: LCD als Segmentgrafik aus dem Rohbild, Tasten MENU/TIME/OK (kurz und lang), Drehrad, Ventilstellung mit Laufrichtung und Endlagen, Regler für Raumtemperatur, VBAT und Link-Kapazität, Zeitsteuerung (Pause, Zeitfaktor, Simulationszeit), filterbares Ereignis-Log mit auffälliger Fault-Anzeige und Neustart der Firmware. Die Bridge MUST nur an localhost binden.
+
+#### Scenario: LCD im Browser
+- **WHEN** die Firmware das LCD beschreibt
+- **THEN** zeigt der Browser dieselben Segmente, Symbole, Wochentage und Balken, nicht gesetzte Segmente blass
+
+#### Scenario: Bedienung
+- **WHEN** im Browser eine Taste geklickt oder das Drehrad gedreht wird
+- **THEN** erhält sparsim `press <taste> [s]` bzw. `enc ±n` und die LCD-Antwort der Firmware erscheint im Browser
+
+#### Scenario: Fault
+- **WHEN** sparsim ein `fault`-Ereignis meldet
+- **THEN** zeigt der Browser es auffällig an, bis es quittiert wird
+
+#### Scenario: Neustart
+- **WHEN** im Browser Neustart mit gewählter Firmware ausgelöst wird
+- **THEN** startet die Bridge sparsim mit dieser Firmware und ihrem f_cpu neu, die Simulationszeit beginnt bei 0
+
 ### Requirement: Debuggen
 Der Simulator SHALL einen GDB-Zugang zum simulierten AVR bieten.
 

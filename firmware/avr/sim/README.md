@@ -39,3 +39,10 @@ Python: `runner/espfake.py` (`pull_low`, `release`, `send_bits`, `send_uart`, `e
 
 ## Szenarien (`scenarios/*.yaml`)
 Format im Kopf von `runner/scenario.py`. LCD-Text wird aus `data/lcd-comet.json` dekodiert (erzeugt von `tools/extract_lcd.py` aus dl8dtl). „5“ und „S“ sind auf dem 14-Segment-Display gleich, der Dekoder liefert „5“.
+
+## UI
+```sh
+uv run python -m ui --fw comet    # oder --fw app; öffnet http://127.0.0.1:8765/ (--port, --no-browser)
+```
+Bridge `ui/bridge.py` (aiohttp, nur 127.0.0.1) startet sparsim mit `-r 1` und dem f_cpu der Firmware (comet 8 MHz, app 4 MHz), reicht Ereignisse per WebSocket an `ui/static/` und Befehle zurück. Tasten: Klick = `press k`, Halten = `press k <Haltedauer>` beim Loslassen. Ventilstellung: Bridge fragt `pos` ab, solange der Motor läuft. Regler setzen `temp`, `vbat`, `link_c_pf`; Neustart übernimmt sie.
+Tastatur: M/T/O bzw. Enter = MENU/TIME/OK (halten = lang), Pfeile = Drehrad, Leertaste = Pause, 1–6 = ×1/×10/×60/×600/×3600/max, R = Neustart.

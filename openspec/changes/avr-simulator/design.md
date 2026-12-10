@@ -30,6 +30,9 @@ simavr kennt nur einen Schlaf und lässt alle Timer laufen. sparsim hängt sich 
 ### S5 Echtzeit im Zeilenprotokoll
 Zwei Betriebsarten: Schritt (`run <s>` blockiert, wie bisher, für Szenarien) und Freilauf (`realtime <f>|max`): die Simulation läuft in Scheiben, dazwischen poll(stdin); jeder Befehl antwortet sofort mit `ok <t>`. Ein Stopp-Zeitgeber an der Zielzeit verhindert, dass ein langer SLEEP-Sprung über die Wanduhr hinausschießt. Verworfen: Thread pro stdin (simavr ist nicht threadsicher), simavrs `avr_callback_sleep_raw` (blockiert mit usleep, nimmt keine Befehle an).
 
+### S6 Browser-UI über eine Python-Bridge
+`sim/ui/` (aiohttp: statische Seite + WebSocket, nur 127.0.0.1) startet sparsim mit `-r 1`, leitet Zeilen gebündelt (50 ms, aufeinanderfolgende `lcd` zusammengefasst) an den Browser und Befehlszeilen zurück; Seite ohne Build-Kette (Vanilla JS/SVG), Segmentzuordnung aus `data/lcd-comet.json`. Lange Taste: Haltedauer (Wanduhr) wird beim Loslassen als `press <k> <s>` gesendet, damit die Haltedauer unabhängig vom Zeitfaktor ist. Stößelposition fragt die Bridge per `pos` ab, solange der Motor läuft. Verworfen: sparsim mit eigenem HTTP-Server (C, Protokoll bleibt zeilenbasiert), `websockets` + `http.server` (zwei Server), Framework mit Build-Schritt (unnötig), `pin PBx` bei Halten (Haltedauer skaliert mit dem Faktor).
+
 ## Risks / Trade-offs
 - [Modell ≠ Comet] → Modellparameter aus Messungen am echten Gerät nachziehen (Task 1 `system-architecture`); bis dahin Werte aus der Literatur, als vorläufig markiert.
 - [simavr-Lücken (LCD, Timer2-async, Sleep-Modi)] → fehlende Teile im eigenen Modell oder als Patch upstream.
