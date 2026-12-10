@@ -41,6 +41,8 @@
 7. Feldtest, Nachbauanleitung, Release.
 
 ## Festlegungen (Jan, 2026-12-10, Nachtrag)
+- ESP-ISP per RMT; kommt später, ebenso ein ISP-Modell im Simulator.
+- Nächste Session: multi-agent, spec-driven. Erst Anforderungen und Testfälle, dann AVR-Firmware von Grund auf, dazu eine UI-Simulation für Jan.
 - Funk-MCU: ESP32-H2 (Fallback C6, C5 raus); H2-Devkit vorhanden. Thread als Sleepy End Device, Auto-Light-Sleep statt Deep Sleep (Deep Sleep = Rejoin 12–45 s pro Wake). Buck-Boost nötig (alle ESP 3,0–3,6 V), AVR + ESP an gemeinsamer 3,3-V-Schiene. Zigbee: kein climate, kein OTA → Thread. → `kb/notes/esp32-funk-und-schlaf.md`
 
 ## Offen
