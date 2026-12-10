@@ -33,6 +33,7 @@
 - Funk-MCU: ESP32-H2 (Fallback C6, C5 raus); H2-Devkit vorhanden. Thread als Sleepy End Device, Auto-Light-Sleep statt Deep Sleep (Deep Sleep = Rejoin 12–45 s pro Wake). Buck-Boost nötig (alle ESP 3,0–3,6 V), AVR + ESP an gemeinsamer 3,3-V-Schiene. Zigbee: kein climate, kein OTA → Thread. → `kb/notes/esp32-funk-und-schlaf.md`
 
 ## Offen
+- Übergabe `adapter-hw-requirements` an PCB wartet auf: Mini-USB-Pinbelegung, Lage RESET-Pad, Maße/Bauraum, Motorstrom @3,3 V, Light-Sleep-Strom H2.
 - Comet-Revision 2026: ATmega169 plausibel, nicht belegt → 1 Gerät kaufen, Chip/Label fotografieren, Signatur/Fuses/Lock lesen (Original-FW ist gelockt, kein Backup möglich). → `kb/notes/comet-aktuelle-revision.md`
 - Lichtschranken-Ausgang PE1 oder PE3 (revisionsabhängig?) → messen.
 - Ruhestrom H2 Light Sleep auf eigener HW; AVR-GPIO-Wake aus Light Sleep in ESPHome.
