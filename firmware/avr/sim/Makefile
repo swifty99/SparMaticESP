@@ -25,6 +25,7 @@ build/sparsim: $(wildcard src/*.c src/*.h) $(LIBSIM) | build
 
 fw: build/fw/comet.elf
 	$(MAKE) -C fw/blink AVRGCC=$(AVRBIN)gcc
+	$(MAKE) -C fw/linkecho AVRGCC=$(AVRBIN)gcc
 	$(MAKE) -C ../app AVRBIN=$(AVRBIN)
 
 # dl8dtl C/ unverändert, wie im Original-Makefile (8 MHz)

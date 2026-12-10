@@ -18,4 +18,5 @@
 - [ ] 4.3 CI-Workflow (GitHub Actions) für Host-Tests + Szenarien
 
 ## 5. ESP-Link
-- [ ] 5.1 ESP-Fake an PB1–PB3 (Soft-UART-Bitstrom, Wake) — Protokoll folgt aus `avr-esp-protocol`
+- [x] 5.1 Leitungsmodell PB1–PB3/RESET (`src/esplink.c`) + ESP-Fake-Basis `runner/espfake.py` (Pegel, Bitfolgen, UART 8N1); Test-Firmware `fw/linkecho`
+- [ ] 5.2 ESP-Fake spricht das Link-Protokoll (Wake, Nachrichten) — folgt aus `avr-esp-protocol`

@@ -44,3 +44,7 @@ void inputs_press(const char *key, double secs);
 void inputs_encoder(int steps);
 void lcd_init(void);
 void lcd_dump(void);
+void esplink_init(void);
+void esplink_cmd(const char *line);
+int esplink_set(const char *key, const char *val);
+void esplink_refresh(void);
