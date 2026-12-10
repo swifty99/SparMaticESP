@@ -8,6 +8,7 @@ esp32:
   framework:
     type: esp-idf
 logger:
+  hardware_uart: USB_SERIAL_JTAG
 api:
   encryption:
     key: !secret api_key_h2

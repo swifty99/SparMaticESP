@@ -11,3 +11,12 @@ Ports ändern sich beim Umstecken; Zuordnung immer über MAC (`esptool chip-id`)
 
 Werkzeuge: ESPHome 2026.11.2 (`uv tool`), avrdude 8.3 (Homebrew).
 Andere am Mac hängende ESP32 (6×) und CP2102 gehören nicht zum Projekt.
+
+## Erkenntnisse H2-Spike (2026-12-10)
+- Ende-zu-Ende läuft: H2 als Thread-Child (Kanal 15, PAN 0x5A11), Mac und HA im 42er-Netz erreichen ihn über OTBR (C6, WLAN Bit4Me), mDNS per SRP, API über Thread.
+- OTBR muss im selben Netz wie HA/Mac hängen, sonst kommen die IPv6-Routen (RA) nicht an.
+- Hängender OpenThread-Task (InstanceLock nie frei, keine Rolle) nach Wechsel/Neustart: Ursache alter Zustand im NVS. Abhilfe: `esptool erase-flash`, dann neu flashen.
+- Logger auf dem H2 explizit `hardware_uart: USB_SERIAL_JTAG`, Standard ist UART0 (kein Log am USB).
+- Nach dem Flashen landet der H2 per RTS-Reset oft im Download-Modus; abstecken/anstecken startet die App. `esphome logs` über USB setzt ihn ebenfalls zurück → Port direkt lesen.
+- Im Light Sleep verschwindet der USB-Port; Rückweg nur über BOOT+Replug. Hub-Port kann dabei gesperrt werden (Port neu freigeben).
+- Diagnose-Config `h2-awake.yaml` (ohne Sleep, loggt Thread-Rolle alle 10 s), Minimaltest `h2-hello.yaml`.

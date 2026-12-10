@@ -1,0 +1,13 @@
+# Diagnose: H2 ohne Funk, nur USB-Log-Test, Prüfstand MAC 10:51:db:62:f9:59
+esphome:
+  name: sparmatic-h2-hello
+esp32:
+  variant: esp32h2
+  framework:
+    type: esp-idf
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+interval:
+  - interval: 2s
+    then:
+      - logger.log: "hello h2"
