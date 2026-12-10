@@ -8,3 +8,8 @@ mkdir -p ext
 [ -d ext/simavr ] || git clone -q https://github.com/buserror/simavr.git ext/simavr
 git -C ext/simavr fetch -q origin
 git -C ext/simavr checkout -q "$SIMAVR_REV"
+
+# dl8dtl/sparmatic C/ (Public Domain): erste echte Comet-Firmware und LCD-Tabellen
+DL8DTL_REV=f69ddae5bea868b0a6d852a46643f89dbf5fe6a4 # 2019-01-02
+[ -d ext/dl8dtl ] || git clone -q https://github.com/dl8dtl/sparmatic.git ext/dl8dtl
+git -C ext/dl8dtl checkout -q "$DL8DTL_REV"

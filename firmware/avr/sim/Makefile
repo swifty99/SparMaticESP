@@ -13,18 +13,26 @@ endif
 SIMOBJ  := $(SIMAVR)/obj-$(shell $(CC) -dumpmachine)
 LIBSIM  := $(SIMOBJ)/libsimavr.a
 CFLAGS  += -O2 -g -Wall -std=gnu11 -I$(SIMAVR)/sim
-LDLIBS  += -lelf
+LDLIBS  += -lelf -lm
 
 all: build/sparsim fw
 
 $(LIBSIM):
 	$(MAKE) -C $(SIMAVR) $(SIMOPTS) RELEASE=1 libsimavr
 
-build/sparsim: src/*.c src/*.h $(LIBSIM) | build
+build/sparsim: $(wildcard src/*.c src/*.h) $(LIBSIM) | build
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LIBSIM) $(LDFLAGS) $(LDLIBS)
 
-fw:
+fw: build/fw/comet.elf
 	$(MAKE) -C fw/blink AVR=$(dir $(AVRBIN))
+
+# dl8dtl C/ unverändert, wie im Original-Makefile (8 MHz)
+build/fw/comet.elf: ext/dl8dtl/C/comet.c ext/dl8dtl/C/defines.h | build
+	mkdir -p build/fw
+	$(AVRBIN)gcc -Os -gdwarf-3 -std=gnu99 -mmcu=atmega169p -Iext/dl8dtl/C -Wall -Wextra -DF_CPU=8E6 -o $@ $< -lm
+
+test: all
+	uv run pytest -q
 
 build:
 	mkdir -p $@
@@ -32,4 +40,4 @@ build:
 clean:
 	rm -rf build
 
-.PHONY: all fw clean
+.PHONY: all fw test clean

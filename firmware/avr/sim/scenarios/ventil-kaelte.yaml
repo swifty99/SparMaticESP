@@ -1,0 +1,13 @@
+name: Ventil fährt bei Kälte auf (Spec avr-simulator, Szenario-Tests)
+firmware: comet
+steps:
+  - expect_lcd: {text: "IN5T", within: 8}
+  - run: 1
+  - press: ok
+  - expect_lcd: {text: "°", within: 20}
+  - expect_pos: {min: 370}
+  - set: {temp: 15}
+  - expect_lcd: {text: "^15\\.\\d°$", within: 10}
+  - expect_motor: {dir: open, within: 300}
+  - expect_motor: {dir: stop, within: 10}
+  - expect_pos: {max: 369}

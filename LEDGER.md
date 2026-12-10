@@ -22,6 +22,8 @@
 - 2026-12-10 Nächste Session: Sparmatic-Simulator, AVR-Firmware offboard bauen und testen (Change `avr-simulator`).
 
 ## Entscheidungen (Agent)
+- 2026-12-10 Simulator-LCD: sparsim gibt nur das Rohbild (LCDDR0–19) aus, Dekodierung im Python-Runner aus `firmware/avr/sim/data/lcd-comet.json` (aus dl8dtl-Tabellen erzeugt). Verworfen: Segmenttabellen in C (Daten im Code, zweite Pflege).
+- 2026-12-10 Simulator-Modellwerte ohne Messung (Motorstrom frei/blockiert, Impulsrate, Ventilkontakt) sind im Code als „vorläufig“ markiert; Messung am Comet ersetzt sie.
 - 2026-12-10 Simulator: simavr aus Quelle (fester Commit, `firmware/avr/sim/fetch.sh` → `ext/`, gitignored) gegen avr-gcc@15. Verworfen: Homebrew-Formel (zieht avr-gcc@9), Git-Submodul (Fetch-Skript hält Fremdcode wie dl8dtl einheitlich draußen), Ubuntu-Paket `libsimavr-dev` in CI (andere Version als lokal).
 - 2026-12-10 Simulator-Szenarien: YAML-Dateien, Python-Runner (pytest) steuert den C-Simulator über Zeilenprotokoll auf stdin/stdout; ESP-Fake ebenfalls Python. Verworfen: YAML-Parser in C (Prüfungen umständlich), ESPHome-Komponente im Host-Build (langsamer, Protokoll noch offen).
 - 2026-12-10 KB: mikrocontroller.net hat keine offene Lizenz (Autoren räumen nur dem Betreiber Rechte ein, siehe https://www.mikrocontroller.net/articles/Hilfe:Forum_Nutzungsbedingungen). → Vollkopie nur lokal in `kb/_mirror/` (gitignored), öffentlich eigene Faktennotizen mit Quellverweis. Verworfen: Vollkopie öffentlich (Urheberrecht), nur Linkliste (zu wenig Substanz).
@@ -42,6 +44,7 @@
 - Funk-MCU: ESP32-H2 (Fallback C6, C5 raus); H2-Devkit vorhanden. Thread als Sleepy End Device, Auto-Light-Sleep statt Deep Sleep (Deep Sleep = Rejoin 12–45 s pro Wake). Buck-Boost nötig (alle ESP 3,0–3,6 V), AVR + ESP an gemeinsamer 3,3-V-Schiene. Zigbee: kein climate, kein OTA → Thread. → `kb/notes/esp32-funk-und-schlaf.md`
 
 ## Offen
+- Simulator-Tempo: simavr lässt Timer0/1 im Power-Save laufen; mit dl8dtl nur ≈ 18× Echtzeit. Abhilfe: Power-Save in simavr nachbilden (Timer0/1 anhalten) — erst wenn lange Szenarien (Tage/Wochen) nötig sind.
 - PCB-Start blockiert nicht auf Comet-Messwerten (Jan, 2026-12-10): Prozessor-, Versorgungs- und Sensorteil sind ohne Comet entwerfbar. Kontaktierung zum Comet offen (Mini-USB-Stecker oder Federkontakte auf Pins/Pads) → erst nach Vermessung.
 - Adapter bekommt einen externen Sensor (Art/Zweck offen).
 - Comet-Revision 2026: ATmega169 plausibel, nicht belegt → 1 Gerät kaufen, Chip/Label fotografieren, Signatur/Fuses/Lock lesen (Original-FW ist gelockt, kein Backup möglich). → `kb/notes/comet-aktuelle-revision.md`

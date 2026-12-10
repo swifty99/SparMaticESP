@@ -1,0 +1,11 @@
+name: Adaption nach OK, Ventilkontakt über Motorstrom, danach Normalanzeige
+firmware: comet
+steps:
+  - expect_lcd: {text: "IN5T", within: 8}
+  - run: 1                     # dl8dtl verwirft OK in den ersten ~0,3 s nach INST
+  - press: ok
+  - expect_lcd: {text: "ADAP", within: 0.5}
+  - expect_motor: {dir: close, within: 0.5}
+  - expect_motor: {dir: stop, within: 10}
+  - expect_pos: {min: 370}
+  - expect_lcd: {text: "^2[01]\\.\\d°$", within: 10}   # Modell 21 °C

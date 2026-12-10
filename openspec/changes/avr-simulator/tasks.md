@@ -4,16 +4,16 @@
 - [x] 1.3 Minimal-Firmware (Blink PE6, Timer2-Uhr) läuft im Simulator, GDB hält an
 
 ## 2. Peripheriemodelle
-- [ ] 2.1 Motor + Lichtschranke + Motorstrom (PE6/PE7, PE1/PE2/PE3, PF2)
-- [ ] 2.2 NTC (PF1), Versorgung (PF3), Bandgap/VBAT
-- [ ] 2.3 Tasten (PB4–PB6), Drehgeber (PB7/PB0)
-- [ ] 2.4 LCD-Mitschnitt LCDDR → Segmente → Textausgabe
+- [x] 2.1 Motor + Lichtschranke + Motorstrom (PE6/PE7, PE1/PE2/PE3, PF2)
+- [x] 2.2 NTC (PF1), Versorgung (PF3), Bandgap/VBAT
+- [x] 2.3 Tasten (PB4–PB6), Drehgeber (PB7/PB0)
+- [x] 2.4 LCD-Mitschnitt LCDDR → Segmente → Textausgabe
 
 ## 3. Erste echte Firmware
-- [ ] 3.1 dl8dtl `C/` (Comet) bauen und im Simulator starten → Display, Menü, Motorfahrt plausibel
+- [x] 3.1 dl8dtl `C/` (Comet) bauen und im Simulator starten → Display, Menü, Motorfahrt plausibel
 
 ## 4. Szenarien und CI
-- [ ] 4.1 Szenarioformat + Runner (beschleunigte Zeit), Daten getrennt in `firmware/avr/sim/scenarios/`
+- [x] 4.1 Szenarioformat + Runner (beschleunigte Zeit), Daten getrennt in `firmware/avr/sim/scenarios/`
 - [ ] 4.2 Host-Unit-Test-Gerüst `firmware/avr/test/`
 - [ ] 4.3 CI-Workflow (GitHub Actions) für Host-Tests + Szenarien
 

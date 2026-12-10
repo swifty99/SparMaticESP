@@ -1,0 +1,8 @@
+name: Comet startet, fährt in Endlage offen, wartet auf Montage
+firmware: comet
+model: {pos: 150}
+steps:
+  - expect_motor: {dir: open, within: 1}
+  - expect_motor: {dir: stop, within: 5}
+  - expect_pos: {max: 0}
+  - expect_lcd: {text: "IN5T", within: 1}
