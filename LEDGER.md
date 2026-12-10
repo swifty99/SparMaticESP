@@ -43,6 +43,15 @@
 ## Festlegungen (Jan, 2026-12-10, Nachtrag)
 - ESP-ISP per RMT; kommt später, ebenso ein ISP-Modell im Simulator.
 - Nächste Session: multi-agent, spec-driven. Erst Anforderungen und Testfälle, dann AVR-Firmware von Grund auf, dazu eine UI-Simulation für Jan.
+- AVR-Firmware lokal „dumm“: kein Wochenprogramm, keine Zeitprogramme; ESP/HA können UI-Elemente (LCD, Tasten) überschreiben.
+- Pflicht: guter Temperaturregler, der möglichst selten eingreift, sich Ventilstellungen merkt und Raum sowie Heizkörperkurve temperaturabhängig anlernt (Reaktionszeit). Kein klassischer PID als Ziel; Ansatz per Recherche-Agent. Start: einfache Temperaturregelung, Lernen danach. Später ggf. externer Sensor.
+- Lizenz Firmware: offen zum Nachbauen, nicht-kommerziell für andere; kommerzieller Vertrieb nur durch uns.
+- Rückfallebene bei langem ESP-Ausfall: in HA/ESP einstellbar (Solltemperatur oder Mindesttemperatur); Details entwirft die Session.
+- Link-Protokoll gehört in die erste Firmware-Version.
+- Code und Daten getrennt: alle Parameter in einer Konfigurationsdatei, nie als Werte im Code.
+- Inbetriebnahme-Firmware/-Modus: alle Hardware-Elemente testbar (u. a. jedes LCD-Segment, später per Webcam prüfbar); vorher im Simulator.
+- sparsim bekommt Echtzeitmodus für die UI-Simulation; Timer0-Bremse lösen.
+- Parallelität: 4–6 Agenten.
 - Funk-MCU: ESP32-H2 (Fallback C6, C5 raus); H2-Devkit vorhanden. Thread als Sleepy End Device, Auto-Light-Sleep statt Deep Sleep (Deep Sleep = Rejoin 12–45 s pro Wake). Buck-Boost nötig (alle ESP 3,0–3,6 V), AVR + ESP an gemeinsamer 3,3-V-Schiene. Zigbee: kein climate, kein OTA → Thread. → `kb/notes/esp32-funk-und-schlaf.md`
 
 ## Offen
