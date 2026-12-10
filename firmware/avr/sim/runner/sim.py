@@ -14,6 +14,7 @@ class Event:
     t: float
     kind: str
     args: list
+    raw: str = None     # lcd: LCDDR-Rohbild (hex)
 
 
 class SimError(RuntimeError):
@@ -33,6 +34,8 @@ class Sim:
         self.lcd = lcdmod.decode("00" * 20)
         self.motor = "stop"
         self.pos = None
+        self.pos_max = self.pos_contact = None
+        self.params = {k: float(v) for k, v in (params or {}).items()}   # gesetzte Modellwerte
 
     def _parse(self, line):
         parts = line.split()
@@ -40,6 +43,7 @@ class Sim:
             raise SimError(line)
         ev = Event(float(parts[0]), parts[1], parts[2:])
         if ev.kind == "lcd":
+            ev.raw = ev.args[0]
             self.lcd = lcdmod.decode(ev.args[0])
             ev.args = [str(self.lcd)]
         elif ev.kind == "motor":
@@ -47,6 +51,8 @@ class Sim:
             self.pos = int(ev.args[1].split("=")[1])
         elif ev.kind == "pos":
             self.pos = int(ev.args[0])
+            extra = dict(a.split("=") for a in ev.args[1:])
+            self.pos_max, self.pos_contact = int(extra["max"]), int(extra["contact"])
         elif ev.kind == "cpu":
             raise SimError(f"CPU {line}")
         self.events.append(ev)
@@ -54,6 +60,9 @@ class Sim:
 
     def cmd(self, line):
         """Schickt einen Befehl, liefert die bis zum 'ok' entstandenen Ereignisse."""
+        if line.startswith("set "):
+            _, k, v = line.split()
+            self.params[k] = float(v)
         self.proc.stdin.write(line + "\n")
         self.proc.stdin.flush()
         new = []

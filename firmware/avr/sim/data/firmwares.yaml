@@ -1,0 +1,10 @@
+# Je Firmware unter build/fw/<name>.elf: Vorgabe-Takt (simavr modelliert CLKPR nicht) und
+# bekannte sparsim-Faults, die die Schlussprüfung jedes Szenarios toleriert.
+# expect_no_fault prüft trotzdem streng (link-protocol/kein-treiberkonflikt).
+comet:
+  f_cpu: 8000000            # dl8dtl C/Makefile: F_CPU=8E6
+  known_faults:
+    - match: link PB1 push-pull high
+      reason: dl8dtl Soft-SPI (SSPI_SCK) treibt PB1 push-pull, B-014 verlangt Open Drain
+app:
+  f_cpu:                    # offen, bis firmware/avr/app/ den Takt festlegt → Szenarien skip

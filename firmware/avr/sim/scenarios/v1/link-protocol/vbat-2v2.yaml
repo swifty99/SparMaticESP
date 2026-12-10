@@ -1,0 +1,18 @@
+name: VBAT 2,2 V, ESP erkennt AVR-High nicht → AVR regelt weiter, zeigt Funkausfall
+req: link-protocol/Niedrige Batteriespannung
+scenario: VBAT 2,2 V
+firmware: [comet, app]
+model: {temp: 20}
+xfail:
+  comet: dl8dtl hat kein Link-Protokoll
+steps:
+  - expect_lcd: {text: "IN[5S]T", within: 8}          # Testgrenze
+  - run: 1                                             # dl8dtl verwirft OK in den ersten ~0,3 s nach INST
+  - press: ok
+  - expect_lcd: {text: "^ ?\\d?\\d\\.\\d°$", within: 30}   # Normalanzeige; Testgrenze
+  - esp: {send: poll}
+  - set: {vcc: 2.2}
+  - esp: {vih: 2.2}                                    # ESP-Eingang erkennt AVR-High nicht mehr
+  - set: {temp: 15}
+  - expect_motor: {dir: open, within: 60}              # regelt weiter
+  - expect_symbol: {name: radio, on: false, within: {app: null}}   # Darstellung Funkausfall offen; Ausfall-Timeout

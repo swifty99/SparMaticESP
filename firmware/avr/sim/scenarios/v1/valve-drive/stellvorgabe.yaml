@@ -1,0 +1,17 @@
+name: Zielposition per Ventilvorgabe, Motor stoppt in Toleranz, Stellwert meldbar
+req: valve-drive/Positionsführung
+scenario: Stellvorgabe
+firmware: [comet, app]
+model: {pos_contact: 250, pos_max: 380}
+xfail:
+  comet: dl8dtl nimmt keine Stellvorgabe von außen an
+steps:
+  - expect_lcd: {text: "IN[5S]T", within: 8}          # Testgrenze
+  - run: 1                                             # dl8dtl verwirft OK in den ersten ~0,3 s nach INST
+  - press: ok
+  - expect_lcd: {text: "^ ?\\d?\\d\\.\\d°$", within: 30}   # Normalanzeige; Testgrenze
+  - esp: {send: set_mode, mode: ventil}
+  - esp: {send: set_valve, percent: 50}
+  - expect_motor: {dir: stop, within: 30}              # Testgrenze
+  - expect_pos: {min: 305, max: 325}                   # 50 % von 250…380; ±10 Impulse Testgrenze
+  - esp: {expect: status, fields: {valve_percent: 50, valve_pulses: 65}}

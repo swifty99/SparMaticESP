@@ -1,0 +1,19 @@
+name: Temperatur unter Soll, steigt aber schon → keine Fahrt
+req: temperature-control/Regelung Stufe 1
+scenario: Abweichung baut sich ab
+firmware: [comet, app]
+model: {temp: 20}
+xfail:
+  comet: dl8dtl-Fuzzy schließt bei steigender Temperatur unter Soll (TRise → CloseValve)
+steps:
+  - expect_lcd: {text: "IN[5S]T", within: 8}          # Testgrenze
+  - run: 1                                             # dl8dtl verwirft OK in den ersten ~0,3 s nach INST
+  - press: ok
+  - expect_lcd: {text: "^ ?\\d?\\d\\.\\d°$", within: 30}   # Normalanzeige; Testgrenze
+  - run: 30
+  - set: {temp: 17}
+  - expect_motor: {dir: open, within: {comet: 110, app: null}}   # Testgrenze: Messintervall
+  - run: 60
+  - mark: steigt
+  - ramp: {param: temp, to: {comet: 19.5, app: null}, secs: 1200, every: 10}   # bleibt unter Soll − Totband; Testgrenze
+  - expect_motor_count: {max: 0, since: steigt}

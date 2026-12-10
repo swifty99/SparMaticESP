@@ -1,0 +1,16 @@
+name: Batterien rein → Ventil auf, INST; OK → zu bis Ventilkontakt → Normalanzeige
+req: valve-drive/Montageposition und Adaption
+scenario: Erstinbetriebnahme
+firmware: [comet, app]
+model: {pos: 150, pos_contact: 250}
+steps:
+  - expect_motor: {dir: open, within: 1}               # Testgrenze
+  - expect_motor: {dir: stop, within: 10}              # Testgrenze
+  - expect_pos: {max: 0}                               # ganz auf
+  - expect_lcd: {text: "IN[5S]T", within: 1}
+  - run: 1
+  - press: ok
+  - expect_motor: {dir: close, within: 1}              # Testgrenze
+  - expect_motor: {dir: stop, within: 15}              # Testgrenze
+  - expect_pos: {min: 250}                             # Ventilkontakt erreicht
+  - expect_lcd: {text: "^ ?\\d?\\d\\.\\d°$", within: 10}            # Testgrenze

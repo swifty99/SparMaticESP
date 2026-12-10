@@ -1,0 +1,13 @@
+name: Temperatur lange im Totband → keine Fahrt
+req: temperature-control/Regelung Stufe 1
+scenario: Ruhiger Raum
+firmware: [comet, app]
+slow: true
+model: {temp: {comet: 20, app: null}}                 # = Sollwert der Firmware
+steps:
+  - expect_lcd: {text: "IN[5S]T", within: 8}          # Testgrenze
+  - run: 1                                             # dl8dtl verwirft OK in den ersten ~0,3 s nach INST
+  - press: ok
+  - expect_lcd: {text: "^ ?\\d?\\d\\.\\d°$", within: 30}   # Normalanzeige; Testgrenze
+  - run: 120
+  - expect_motor_count: {max: 0, during: 7200}         # Testgrenze „langer Zeitraum“

@@ -11,3 +11,5 @@ package = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+addopts = "-m 'not slow' -rsx"
+markers = ["slow: Stunden/Tage Simulationszeit (make test-slow)"]

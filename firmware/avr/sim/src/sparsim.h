@@ -30,6 +30,7 @@ struct model {
 	int pos;               /* aktuelle Position, 0 = ganz offen */
 	int sensor_pin;        /* Lichtschranken-Ausgang PEx (1 oder 3, revisionsabhängig) */
 	int trace_pins;        /* 1: jeden Pinwechsel loggen */
+	int jam;               /* 1: Getriebe blockiert, keine Impulse, Blockierstrom */
 };
 extern struct model M;
 

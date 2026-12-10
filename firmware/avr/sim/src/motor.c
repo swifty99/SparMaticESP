@@ -23,7 +23,7 @@ static int driven(int bit)
 
 static int at_end(void)
 {
-	return (drive == OPEN && M.pos <= 0) || (drive == CLOSE && M.pos >= M.pos_max);
+	return (drive == OPEN && (M.pos <= 0 || M.jam)) || (drive == CLOSE && (M.pos >= M.pos_max || M.jam));
 }
 
 double motor_current(void)
