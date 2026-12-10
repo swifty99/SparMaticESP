@@ -1,0 +1,7 @@
+.DS_Store
+.pio/
+.esphome/
+build/
+*.hex.bak
+secrets.yaml
+kb/_mirror/
