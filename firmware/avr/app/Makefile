@@ -5,6 +5,7 @@ ifeq ($(UNAME),Darwin)
 else
  AVRBIN ?= avr-
 endif
+SIZE   ?= $(or $(shell command -v avr-size),$(AVRBIN)size)
 PY     := uv run -q --project ../sim python
 GEN    := build/gen
 SRC    := $(shell find src -name '*.c')
@@ -28,7 +29,7 @@ lint: $(SRC) $(shell find src -name '*.h')
 $(OUT): $(SRC) $(shell find src -name '*.h') $(GEN)/config.h $(GEN)/cfg_rt.h $(GEN)/font.h | lint
 	@mkdir -p $(dir $@)
 	$(AVRBIN)gcc $(CFLAGS) $(LDFLAGS) -o $@ $(SRC)
-	$(AVRBIN)size $@
+	$(SIZE) $@
 
 clean:
 	rm -rf build $(OUT)
