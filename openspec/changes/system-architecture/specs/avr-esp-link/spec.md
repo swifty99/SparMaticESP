@@ -13,7 +13,7 @@ Die Verbindung SHALL ausschließlich die ISP-Signale PB1 (SCK), PB2 (MOSI), PB3 
 - **THEN** genügen Mini-USB-/ISP-Kontakte plus ein RESET-Kontakt
 
 ### Requirement: Gegenseitiges Wecken
-Der AVR SHALL den schlafenden ESP wecken können, und der ESP SHALL den schlafenden AVR wecken können, jeweils ohne Datenverlust der ersten Nachricht.
+Der AVR SHALL den schlafenden ESP wecken können, und der ESP SHALL den schlafenden AVR wecken können, jeweils ohne Datenverlust der ersten Nachricht. Der ESP MUST dabei im Light Sleep mit abgeschalteter Peripherie bleiben können (Wake ausschließlich über LP-GPIO).
 
 #### Scenario: AVR meldet Bedieneingabe
 - **WHEN** der Nutzer am Gerät den Sollwert ändert, während der ESP schläft

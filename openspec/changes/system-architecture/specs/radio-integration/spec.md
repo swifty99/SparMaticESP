@@ -32,3 +32,10 @@ Logs und Statuswerte von ESP und AVR SHALL über Funk abrufbar sein, ohne das Ge
 #### Scenario: Fehlersuche
 - **WHEN** der Wartungsmodus in HA aktiviert wird
 - **THEN** bleibt der ESP erreichbar und streamt Logs, bis der Modus endet
+
+### Requirement: Sendeleistung während Motorfahrt
+Während der Ventilmotor läuft, SHALL der ESP nicht mit maximaler Sendeleistung senden. Der AVR MUST Beginn und Ende jeder Motorfahrt über den Link melden, bevor bzw. nachdem der Motor läuft.
+
+#### Scenario: Funk während Ventilfahrt
+- **WHEN** der AVR eine Motorfahrt ankündigt
+- **THEN** sendet der ESP bis zur Ende-Meldung nur mit reduzierter Leistung oder gar nicht
