@@ -10,14 +10,17 @@ import json
 import re
 from pathlib import Path
 
+import yaml
+
 from aiohttp import WSMsgType, web
 
 from runner.sim import ROOT, SPARSIM
 
 STATIC = Path(__file__).resolve().parent / "static"
 LCD_JSON = ROOT / "data/lcd-comet.json"
-# Firmware unter build/fw/<name>.elf → CPU-Takt (simavr bildet CLKPR nicht nach)
-FIRMWARE = {"comet": 8_000_000, "app": 4_000_000}
+# Firmware unter build/fw/<name>.elf → CPU-Takt und bekannte Faults, Quelle wie die Szenarien
+FW_DATA = yaml.safe_load((ROOT / "data/firmwares.yaml").read_text())
+FIRMWARE = {n: d["f_cpu"] for n, d in FW_DATA.items()}
 TICK = 0.2        # s Wanduhr zwischen `time`-Ereignissen
 BATCH = 0.05      # s Wanduhr: Zeilen gebündelt an den Browser
 POS_POLL = 0.1    # s Wanduhr: `pos`-Abfrage, solange der Motor läuft
@@ -152,7 +155,8 @@ class Bridge:
 
     def info(self, kind):
         return {"type": kind, "fw": self.fw, "f_cpu": FIRMWARE[self.fw], "fws": FIRMWARE,
-                "valve": VALVE, "params": self.params, "state": self.state()}
+                "valve": VALVE, "params": self.params, "state": self.state(),
+                "known_faults": FW_DATA[self.fw].get("known_faults", [])}
 
     async def broadcast(self, msg):
         data = json.dumps(msg)

@@ -21,6 +21,9 @@
 - 2026-12-10 Keine µA-Messung an Devkits (Jan): nicht aussagekräftig, gemessen wird am fertigen Adapter.
 - 2026-12-10 Nächste Session: Sparmatic-Simulator, AVR-Firmware offboard bauen und testen (Change `avr-simulator`).
 
+- 2026-12-10 Lizenz (Jan): wie `kb/notes/lizenz.md` — PolyForm Noncommercial 1.0.0 für firmware/avr (außer sim), GPL-3.0 für firmware/avr/sim (simavr) und ESPHome-C++ (GPLv3-Runtime), CC BY-NC-SA 4.0 für hardware/mechanics; Zweitlizenz durch uns, Fremdbeiträge nur mit CLA. Umsetzung als eigener Change; offen: Copyright-Inhaber der Notice, Lizenz kb/notes.
+- 2026-12-10 Welle 3 freigegeben (Jan): Modul-Agenten für avr-firmware-v1.
+
 ## Entscheidungen (Agent)
 - 2026-12-10 Simulator-LCD: sparsim gibt nur das Rohbild (LCDDR0–19) aus, Dekodierung im Python-Runner aus `firmware/avr/sim/data/lcd-comet.json` (aus dl8dtl-Tabellen erzeugt). Verworfen: Segmenttabellen in C (Daten im Code, zweite Pflege).
 - 2026-12-10 Simulator-Modellwerte ohne Messung (Motorstrom frei/blockiert, Impulsrate, Ventilkontakt) sind im Code als „vorläufig“ markiert; Messung am Comet ersetzt sie.
@@ -64,7 +67,6 @@
 ## Offen
 - local-ui: Darstellung von Adaptionsfehler, Blockade, Fenster offen (LCD hat kein Fenstersymbol) und Funkausfall festlegen; die v1-Szenarien haben dort Platzhalter (`app: null`).
 - Jan: Link-Rahmen binär (SOF|LEN|TYPE|SEQ|Payload|CRC8, kleiner) statt Zeilenprotokoll D2? Bis dahin ASCII-Zeilen mit CRC8.
-- Jan: Lizenz laut `kb/notes/lizenz.md` — PolyForm NC für firmware/avr, GPL-3.0 für sim (simavr) und ESPHome-C++ (GPLv3-Runtime, NC unvereinbar), CC BY-NC-SA für hardware/mechanics; Zweitlizenz braucht CLA für Fremdbeiträge.
 - Prüfstand: Motorstrom-Anstieg bei Ventilkontakt, Impulse je mm Hub (Regelauflösung).
 - PCB-Start blockiert nicht auf Comet-Messwerten (Jan, 2026-12-10): Prozessor-, Versorgungs- und Sensorteil sind ohne Comet entwerfbar. Kontaktierung zum Comet offen (Mini-USB-Stecker oder Federkontakte auf Pins/Pads) → erst nach Vermessung.
 - Adapter bekommt einen externen Sensor (Art/Zweck offen).

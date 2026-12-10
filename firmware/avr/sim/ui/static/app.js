@@ -193,7 +193,16 @@ function renderLog() {
 }
 setInterval(renderLog, 200);
 
+let knownFaults = [];   // aus data/firmwares.yaml: erwartete Faults dieser Firmware → leise zählen
 function showFault(text) {
+  const k = knownFaults.find(f => text.includes(f.match));
+  if (k) {
+    const n = ($("faultknown").dataset.n | 0) + 1;
+    $("faultknown").dataset.n = n;
+    $("faultknown").textContent = `bekannter Fault (${n}×): ${k.match} — ${k.reason}`;
+    $("faultknown").hidden = false;
+    return;
+  }
   $("fault").hidden = false;
   const n = ($("faulttext").dataset.n | 0) + 1;
   $("faulttext").dataset.n = n;
@@ -226,6 +235,8 @@ function onMessage(m) {
     $("fwinfo").textContent = `${m.fw}, f_cpu ${m.f_cpu / 1e6} MHz`;
     valve = m.valve;
     params = m.params;
+    knownFaults = m.known_faults || [];
+    $("faultknown").hidden = true; $("faultknown").dataset.n = 0;
     for (const inp of document.querySelectorAll("#sliders input")) {
       if (params[inp.dataset.key] !== undefined) inp.value = params[inp.dataset.key];
       inp.nextElementSibling.value = inp.value;
