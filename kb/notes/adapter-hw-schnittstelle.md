@@ -15,9 +15,12 @@ Quelle: Elektronik-Entwicklung (extern), Pinplan ESP32-H2-MINI-1 Stand 2026-12-1
 | Testpads | — | USB D−/D+ GPIO26/27, BOOT GPIO9, EN, 3V3, GND, ROM-UART U0TXD/U0RXD GPIO24/23 | — |
 | Sonstiges | — | GPIO8 10 k Pull-up (Strapping); frei: GPIO3, 4, 5, 13, 14, 25 | — |
 
-Elektrik des Links:
-- Pull-ups 47 k an VBAT auf PB1 und PB2.
-- Unter VBAT ≈ 2,48 V ist ein AVR-High für den ESP nicht garantiert.
+Elektrik des Links (Rechenwerte bis zur Oszi-Messung am Prototyp):
+- Pull-ups 47 k an VBAT auf PB1 und PB2. PB3 ohne Pull-up: AVR treibt push-pull, GPIO10 reiner Eingang.
+- Leitungskapazität je Netz noch nicht gemessen. Sie setzt sich zusammen aus ESP-Pin 2 pF (H2-Datenblatt Tab. 5-3), AVR-Pin etwa 10 pF (angenommen), Leiterbahn 2–5 pF und Litze 10–15 cm mit 10–30 pF. Rechenwert 50 pF → τ = 2,35 µs; im Simulator 20–100 pF variieren.
+- ESP-Schwellen bei 3,3 V: V_IH min = 0,75 · VDD = 2,475 V, V_IL max = 0,25 · VDD = 0,825 V (Tab. 5-3, Hysterese nicht spezifiziert) → ein AVR-High unter VBAT ≈ 2,48 V ist für den ESP nicht garantiert; im Simulator VBAT 2,0–3,2 V variieren.
+- ESP Open-Drain-Low: V_OL max 0,33 V; bei 47 k (≤ 68 µA) praktisch 0 V → im Simulator ideal.
+- RESET: GPIO22 high schaltet den AO3400A in ns, RESET sofort low. Beim Loslassen steigt RESET über den internen AVR-Pull-up (30–60 k) mit etwa 50 pF, τ ≈ 1,5–3 µs, vernachlässigbar gegen das Reset-Timeout. Mindestpulsbreite: ATmega169P-Datenblatt Tab. 28-4.
 
 Auflagen an die Firmware:
 - GPIO0, 10, 11: nie internen Pull-up einschalten (sonst liegt der AVR-Pin unter VBAT ≈ 2,3 V über VCC + 0,5 V).
