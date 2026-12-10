@@ -20,7 +20,7 @@
 ## 4. Abschluss Architektur
 
 - [ ] 4.1 Ergebnisse aus 1–3 gegen design.md prüfen; bei Abweichung D-Entscheidung anpassen und im `LEDGER.md` begründen → `openspec validate system-architecture` grün
-- [ ] 4.2 Folge-Changes anlegen: `esp-avr-isp`, `avr-firmware-base`, `avr-esp-protocol`, `esphome-climate`, `adapter-hw-requirements` → `openspec list` zeigt sie
+- [ ] 4.2 Folge-Changes anlegen: `esp-avr-isp`, `avr-firmware-base`, `avr-esp-protocol`, `esphome-climate` → `openspec list` zeigt sie
 
 ## Workflow follow-up
 

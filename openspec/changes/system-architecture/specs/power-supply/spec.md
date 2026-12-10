@@ -1,7 +1,7 @@
 # Spec Delta
 
 ## Purpose
-Legt die Energieversorgung aus 2×AA, die Überwachung von Batteriespannung und Batterieentnahme sowie das Energiebudget für mindestens eine Heizperiode fest.
+Legt die Energieversorgung aus 2×AA, die Überwachung von Batteriespannung und Batterieentnahme sowie die Anforderungen der Firmware an den Energieverbrauch fest.
 
 ## ADDED Requirements
 
@@ -26,9 +26,9 @@ Das System SHALL eine Batterieentnahme erkennen und dem AVR genug Energie lassen
 - **WHEN** die Batterien entnommen werden
 - **THEN** sind Uhrzeit und Ventilposition nach dem Einsetzen noch bekannt
 
-### Requirement: Energiebudget
-Der mittlere Gesamtstrom (AVR, ESP, Wandler, Motor, LCD) SHALL so niedrig sein, dass Alkali-AA-Zellen mindestens eine Heizperiode (7 Monate) halten. Jede Stromsenke MUST einzeln abschaltbar oder messbar sein.
+### Requirement: Energieverbrauch der Firmware
+Die Firmware von AVR und ESP SHALL den mittleren Strom minimieren (Schlafzustände, seltene Funk- und Motoraktivität). Jede von der Firmware gesteuerte Stromsenke MUST einzeln abschaltbar und ihr Anteil messbar sein. Ein Laufzeit-Zielwert wird nur von Jan festgelegt.
 
 #### Scenario: Langzeitmessung
 - **WHEN** das Gerät 24 h im typischen Betrieb gemessen wird
-- **THEN** ergibt die Hochrechnung ≥ 7 Monate Laufzeit
+- **THEN** liegt eine Hochrechnung der Laufzeit mit Anteil je Stromsenke vor

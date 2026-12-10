@@ -26,5 +26,5 @@ Bevor Firmware, Adapterplatine und Mechanik entstehen, braucht das Projekt verbi
 
 ## Impact
 
-- Legt die Anforderungen für `firmware/avr`, `firmware/esphome`, `hardware` (Adapterplatine → PCB-dev) und `mechanics` fest.
+- Legt die Anforderungen für `firmware/avr` und `firmware/esphome` fest. Elektronik entsteht in PCB-dev; deren Hardware-Infos fließen hierher.
 - Grundlage: `kb/notes/` (Hardware-Fakten, Firmware-Kandidaten, ESP-ISP, Funk & Schlaf). Werte sind Literatur, Messung am Comet folgt.

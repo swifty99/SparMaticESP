@@ -18,7 +18,7 @@ Relevante Randbedingungen:
 
 **Non-Goals:**
 - Nachrichtenformat im Detail (Change `avr-esp-protocol`).
-- Schaltplan und Bauteilwahl der Adapterplatine (Change `adapter-hw-requirements`, Umsetzung in PCB-dev).
+- Elektronik der Adapterplatine: entsteht in PCB-dev. Hardware-Infos (Pins, Spannungen, Signale) kommen von dort und werden hier als Firmware-Schnittstelle übernommen.
 - Regelalgorithmus (PI/Fuzzy) — Teil der AVR-Firmware.
 
 ## Decisions
@@ -39,8 +39,9 @@ AVR behält komplette Aktorik und den Regelkreis; ESP ist Funkbrücke + Programm
 - Verworfen: HW-SPI des H2 (Teiler nicht tief genug für Erstkontakt). STK500 über TCP (nur Entwicklerkomfort, kein Nutzer-Update). Hex per HTTP laden (braucht Server). AVR-Bootloader (16 KB knapp, ISP ist ohnehin da). JTAG (keine Implementierung, belegt PF4–7).
 
 ### D4 Eine 3,3-V-Schiene für alles
-- Adapter sitzt zwischen Batterien und Comet-Platine: 2×AA → Buck-Boost mit nA-Ruhestrom (Klasse TPS63900) → 3,3 V für AVR, Motor, LCD und ESP.
-- Batteriespannung misst der ESP vor dem Wandler (geschalteter Teiler). Entnahme-Erkennung liefert der Adapter an PE0 (Umsetzung in `adapter-hw-requirements`).
+Firmware-Sicht auf die von Jan bestätigte Versorgung; Umsetzung und Bauteile liegen bei PCB-dev.
+- Adapter sitzt zwischen Batterien und Comet-Platine: 2×AA → Buck-Boost → 3,3 V für AVR, Motor, LCD und ESP.
+- Batteriespannung misst der ESP vor dem Wandler (geschalteter Teiler). Entnahme-Erkennung kommt an PE0 an (Schaltung: PCB-dev).
 - RESET über N-MOSFET mit Gate-Pulldown; Serienwiderstände in PB1–3.
 - Verworfen: getrennte Schienen (Pegelwandler nötig, Back-Powering, MISO erreicht V_IH des ESP nicht). ESP komplett abschalten (Thread-Rejoin bei jedem Einschalten).
 

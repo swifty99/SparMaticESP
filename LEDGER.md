@@ -14,6 +14,8 @@
 - Referenz-Programmer: AVR Dragon (ISP + JTAG) für Task 1.3 (`avrdude -c dragon_isp`, langsamer Takt).
 - Flashen ohne Rückfrage erlaubt für Prüfstand-ESPs C6 fc:01:2c:f6:45:d0 und H2 10:51:db:62:f9:59 (nur diese MACs; vorher MAC am Port prüfen).
 
+- Arbeitsteilung: hier Firmware, PCB-dev Elektronik. HW-Infos fließen von PCB-dev hierher, nicht umgekehrt. Keine selbst gewürfelten Zielwerte (Laufzeit o.ä.) — die setzt Jan.
+
 ## Entscheidungen (Agent)
 - 2026-12-10 KB: mikrocontroller.net hat keine offene Lizenz (Autoren räumen nur dem Betreiber Rechte ein, siehe https://www.mikrocontroller.net/articles/Hilfe:Forum_Nutzungsbedingungen). → Vollkopie nur lokal in `kb/_mirror/` (gitignored), öffentlich eigene Faktennotizen mit Quellverweis. Verworfen: Vollkopie öffentlich (Urheberrecht), nur Linkliste (zu wenig Substanz).
 - 2026-12-10 AVR-Firmware-Basis: dl8dtl/sparmatic `C/` (Public Domain, Comet/Zero v2). Vorlage ESP-Link: DavidoTek/opencomet-vibe (MIT, ungetestet). Verworfen: OpenZero & Co. (keine Lizenz), GPL-Projekte (nur Lesereferenz). → `kb/notes/avr-firmware-kandidaten.md`
@@ -26,7 +28,7 @@
 3. Prüfstand: Comet öffnen, Pinout messen, Original-FW sichern, Ruhestrom.
 4. Durchstich Devkit: `esp-avr-isp` → `avr-firmware-base` → `avr-esp-protocol` → `esphome-climate`.
 5. Energie messen, Laufzeit hochrechnen.
-6. `adapter-hw-requirements` → PCB-dev; `mechanics`.
+6. HW-Schnittstelle aus PCB-dev übernehmen (Pins, Signale, Spannungen) → Firmware anpassen.
 7. Feldtest, Nachbauanleitung, Release.
 
 ## Festlegungen (Jan, 2026-12-10, Nachtrag)

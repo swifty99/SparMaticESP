@@ -49,5 +49,7 @@ Sparmatic/Thermy-Heizkörperthermostat (AVR ATmega169P) + ESPHome-Funkadapter, d
 - Arbeit ausschließlich über OpenSpec (`openspec/`, `/opsx:*`). Kein Code ohne Change. Grund: jede Entscheidung bleibt nachvollziehbar.
 - Repo ist öffentlich: alles zum Nachbauen (Firmware, Schaltplan, Gerber/BOM des Adapters, 3D-Teile) kommt hierher. Der Weg dahin (PCB-Entwicklung in `../PCB-dev`, privat) bleibt dort; hier nur Ergebnisse, keine Links auf PCB-dev-Interna.
 - Wissen: `kb/` ist die Referenz, `kb/README.md` der Index. Fremdtexte ohne offene Lizenz nur lokal in `kb/_mirror/` (gitignored, nie ändern); öffentlich nur eigene Notizen in `kb/notes/` mit Quell-URL. Grund: Urheberrecht; Quelle und Interpretation getrennt.
-- Struktur: `firmware/avr/`, `firmware/esphome/`, `mechanics/` (3D-Druck), `hardware/` (Schnittstelle + veröffentlichte Adapter-Unterlagen).
+- Hier entsteht Firmware; Elektronik entsteht in PCB-dev. HW-Infos kommen von dort hierher, nie umgekehrt (keine HW-Vorgaben von hier). Grund: klare Zuständigkeit (Jan, 2026-12-10).
+- Keine erfundenen Zielwerte (Laufzeit, Ströme o.ä.) in Specs; Zielwerte setzt Jan. Grund: gewürfelte Zahlen werden sonst zu Scheinfestlegungen.
+- Struktur: `firmware/avr/`, `firmware/esphome/`, `mechanics/` (3D-Druck), `hardware/` (veröffentlichte Ergebnisse aus PCB-dev).
 - Entscheidungen und offene Fragen: `LEDGER.md`.
