@@ -1,0 +1,8 @@
+# Gemeinsame Thread-Netzparameter für alle Spike-Geräte
+openthread:
+  network_name: sparmatic-lab
+  channel: 15
+  pan_id: 0x5A11
+  ext_pan_id: !secret thread_ext_pan_id
+  network_key: !secret thread_network_key
+  pskc: !secret thread_pskc

@@ -1,0 +1,28 @@
+# Spike: ESP32-H2 als Thread Minimal End Device mit Poll + Auto-Light-Sleep, Prüfstand MAC 10:51:db:62:f9:59
+substitutions:
+  poll: 60s
+esphome:
+  name: sparmatic-h2
+esp32:
+  variant: esp32h2
+  framework:
+    type: esp-idf
+logger:
+api:
+  encryption:
+    key: !secret api_key_h2
+ota:
+  - platform: esphome
+    password: !secret ota_password
+packages:
+  thread: !include thread-common.yaml
+openthread:
+  device_type: MTD
+  poll_period: ${poll}
+power_management:
+  - platform: esp32_power_management
+    enable_light_sleep: true
+sensor:
+  - platform: internal_temperature
+    name: "Chip-Temperatur"
+    update_interval: 60s
