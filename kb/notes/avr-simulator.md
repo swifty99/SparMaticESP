@@ -10,6 +10,10 @@ Quelle: simavr `simavr/cores/sim_mega169.c`, `sim/avr_timer.c`, `sim/sim_core.c`
 | ASSR-Busy-Bits (TCN2UB …) | nicht modelliert, lesen 0 | Warte-Schleifen laufen sofort durch (harmlos) |
 | SLEEP | ein Modus für alle: springt zum nächsten Timer-Ereignis; Timer0/1 laufen im Power-Save weiter | Uhr/Wake stimmen; Fehler „Timer0/1 im Schlaf aktiv" bleibt unsichtbar |
 | LCD-Controller (LCDCRA–LCDDR18, LCD_vect) | fehlt, Register sind nur Speicher | eigenes Modell: Schreibzugriffe mitschneiden, Start-of-Frame-Interrupt selbst erzeugen |
+| Kern-Registrierung | Fehler: `sim_core_config.h` setzt `CONFIG_MEGA169`, `sim_core_decl.h` fragt `CONFIG_MEGA169P` → `avr_make_mcu_by_name("atmega169p")` scheitert | `sparsim` holt den Kern direkt über das Symbol `mega169p` |
 | USI | fehlt | Comet nutzt ihn nicht (Link ist Soft-UART) |
 
 Werkzeug: Homebrew-Formel `osx-cross/avr/simavr` hängt an avr-gcc@9 → simavr aus Quelle gegen avr-gcc@15 bauen (`firmware/avr/sim/fetch.sh`).
+
+## Nachweis (2026-12-10)
+`firmware/avr/sim/fw/blink`: Timer2-Overflow aus 32,768 kHz/128/256 toggelt PE6 exakt im Sekundentakt (1,000061 s, 2,000061 s …); 5,5 s Simulationszeit in 0,27 s. `avr-gdb` an `sparsim -g 1234`: Breakpoint `__vector_5` (TIMER2_OVF) hält, `seconds`, PC, SP lesbar.

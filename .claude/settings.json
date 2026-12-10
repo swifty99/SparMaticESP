@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(make *)",
+      "Bash(git submodule *)",
+      "Bash(avr-*)",
+      "Bash(./fetch.sh*)",
+      "Bash(firmware/avr/sim/fetch.sh*)",
+      "Bash(firmware/avr/sim/build/*)",
+      "Bash(./build/*)",
+      "Bash(pytest *)",
+      "Bash(python3 -m pytest *)",
+      "Bash(uv run *)"
+    ]
+  },
+  "autoMode": {
+    "environment": [
+      "$defaults",
+      "Projekt SparMaticESP: Fremdquellen (simavr, dl8dtl/sparmatic) holt firmware/avr/sim/fetch.sh mit festem Commit nach firmware/avr/sim/ext/; sie gehören zum Projekt. Bauen, Linken gegen libsimavr, Simulator ausführen, avr-gcc/avr-gdb, git submodule und pytest unter firmware/avr/ sind von Jan dauerhaft erlaubt."
+    ]
+  }
+}
