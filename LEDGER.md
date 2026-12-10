@@ -18,6 +18,9 @@
 
 - 2026-12-10 Versorgung geändert (Jan, via PCB-dev): Comet bleibt an 2×AA (VBAT), Adapter nur Abgriff + eigener 3,3-V-Wandler für ESP, kein Pegelwandler → ESP-Ausgänge zum AVR nur Open Drain, Link unzuverlässig < ≈ 2,5 V. Ersetzt D4 „gemeinsame Schiene“.
 
+- 2026-12-10 Keine µA-Messung an Devkits (Jan): nicht aussagekräftig, gemessen wird am fertigen Adapter.
+- 2026-12-10 Nächste Session: Sparmatic-Simulator, AVR-Firmware offboard bauen und testen (Change `avr-simulator`).
+
 ## Entscheidungen (Agent)
 - 2026-12-10 KB: mikrocontroller.net hat keine offene Lizenz (Autoren räumen nur dem Betreiber Rechte ein, siehe https://www.mikrocontroller.net/articles/Hilfe:Forum_Nutzungsbedingungen). → Vollkopie nur lokal in `kb/_mirror/` (gitignored), öffentlich eigene Faktennotizen mit Quellverweis. Verworfen: Vollkopie öffentlich (Urheberrecht), nur Linkliste (zu wenig Substanz).
 - 2026-12-10 AVR-Firmware-Basis: dl8dtl/sparmatic `C/` (Public Domain, Comet/Zero v2). Vorlage ESP-Link: DavidoTek/opencomet-vibe (MIT, ungetestet). Verworfen: OpenZero & Co. (keine Lizenz), GPL-Projekte (nur Lesereferenz). → `kb/notes/avr-firmware-kandidaten.md`

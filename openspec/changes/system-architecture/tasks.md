@@ -9,8 +9,8 @@
 
 ## 2. Spike Funk und Schlaf (H2-Devkit)
 
-- [ ] 2.1 Minimal-ESPHome-Config (≥ 2026.11) mit `openthread` MTD + `power_management` unter `firmware/esphome/spikes/` → Gerät erscheint in HA über Thread
-- [ ] 2.2 Mittleren Strom bei Poll 60 s und 180 s mit µA-Messgerät über 1 h messen → Werte + Hochrechnung in `kb/notes/esp32-funk-und-schlaf.md` (Abschnitt Messung)
+- [ ] 2.1 (Stand 2026-12-10: API über Thread vom Mac läuft; HA-Einbindung offen) Minimal-ESPHome-Config (≥ 2026.11) mit `openthread` MTD + `power_management` unter `firmware/esphome/spikes/` → Gerät erscheint in HA über Thread
+- [x] 2.2 ~~Entfällt (Jan 2026-12-10): µA am Devkit nicht aussagekräftig, gemessen wird am fertigen Adapter.~~ Mittleren Strom bei Poll 60 s und 180 s mit µA-Messgerät über 1 h messen → Werte + Hochrechnung in `kb/notes/esp32-funk-und-schlaf.md` (Abschnitt Messung)
 - [ ] 2.3 OTA und Log-Abruf über Thread mit Wartungsmodus (Poll 0) testen → erfolgreiches OTA dokumentiert
 
 ## 3. Spike Link-Wecken
