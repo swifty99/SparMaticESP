@@ -4,7 +4,7 @@
 
 - [ ] 1.1 Comet öffnen, Platine beidseitig fotografieren, Controller-Aufdruck und Platinenlabel notieren → `kb/notes/comet-messung.md` mit Fotos unter `kb/img/`
 - [ ] 1.2 ISP-Pinout der Mini-USB-Buchse, RESET-Pad und Lichtschranke (PE1/PE3) durchmessen → Tabelle in `kb/notes/comet-messung.md`, Abgleich mit `avr-firmware-kandidaten.md`
-- [ ] 1.3 Signatur, Fuses, Lock-Bits mit Referenz-Programmer (avrdude, ≤ 4 kHz) lesen → Ausgabe in `kb/notes/comet-messung.md`; Signatur = `1E 94 05` bestätigt D3
+- [ ] 1.3 Signatur, Fuses, Lock-Bits mit AVR Dragon (`avrdude -c dragon_isp`, ≤ 4 kHz) lesen → Ausgabe in `kb/notes/comet-messung.md`; Signatur = `1E 94 05` bestätigt D3
 - [ ] 1.4 Ruhestrom und Motorstrom (Leerlauf/blockiert) im Originalzustand bei 3,0 V und 3,3 V messen → Werte in `kb/notes/comet-messung.md`, Risiko „Motor an 3,3 V“ bewertet
 
 ## 2. Spike Funk und Schlaf (H2-Devkit)
