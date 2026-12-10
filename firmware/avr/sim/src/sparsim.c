@@ -69,9 +69,10 @@ int model_set(const char *key, const char *val)
 			*t[n].i = (int)v;
 		if (!strcmp(key, "vcc"))
 			avr->vcc = avr->avcc = avr->aref = (uint32_t)(v * 1000 + 0.5);
+		esplink_refresh();
 		return 0;
 	}
-	return -1;
+	return esplink_set(key, val);
 }
 
 static void pin_changed(struct avr_irq_t *irq, uint32_t value, void *param)
@@ -145,6 +146,8 @@ static void command_loop(void)
 			     (unsigned long long)avr->cycle, (unsigned long long)slept);
 		} else if (!strcmp(cmd, "pos")) {
 			emit("%.6f pos %d", sim_time(), M.pos);
+		} else if (!strcmp(cmd, "esp")) {
+			esplink_cmd(line);
 		} else if (!strcmp(cmd, "quit")) {
 			break;
 		} else {
@@ -161,7 +164,7 @@ static void usage(const char *argv0)
 	        "usage: %s [-f F_CPU] [-t sekunden | -i] [-g gdb-port] [-s key=wert]... firmware.elf\n"
 	        "  -f  CPU-Takt in Hz (Default 1000000)\n"
 	        "  -t  Simulationszeit, danach Ende (Default: endlos)\n"
-	        "  -i  Befehle von stdin (run/set/press/enc/pin/lcd/pos/peek/stats/quit)\n"
+	        "  -i  Befehle von stdin (run/set/press/enc/pin/esp/lcd/pos/peek/stats/quit)\n"
 	        "  -g  GDB-Server, CPU startet angehalten\n"
 	        "  -s  Modellparameter setzen, z. B. -s temp=18 -s trace_pins=1\n", argv0);
 	exit(2);
@@ -221,6 +224,7 @@ int main(int argc, char **argv)
 	watch_port('E');
 	analog_init();
 	inputs_init();
+	esplink_init();
 	motor_init();
 	lcd_init();
 

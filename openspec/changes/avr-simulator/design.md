@@ -18,6 +18,9 @@ Host-Unit-Tests für reine Logik (schnell, Fehlerort klar) + simavr für das ech
 - Timer2 asynchron mit 32,768 kHz (Uhr, Schlafen) — Unterstützung in simavr prüfen, sonst ergänzen.
 - UART-Link: Soft-UART auf PB2/PB3 als Bitstrom ↔ ESP-Fake (Python oder C), PB1 als Wake.
 
+### S4 Link-Leitungsmodell
+Je Netz Treiberzustand (ESP low, AVR DDR/PORT) → Leitungszustand (low, RC-Anstieg ab t0, high); Schwellendurchgänge t = −RC·ln(1 − V_th/VBAT) als Cycle-Timer, ESP-Pegel dreiwertig (0/1/x). Schwellen: garantierte Datenblattgrenzen (Worst Case). Verworfen: Spannung pro Zyklus rechnen (langsam), typische Schwelle 0,5·VDD (verdeckt das VBAT-Problem), `avr_reset()` für RESET (setzt Simulationszeit und Modell-Timer zurück).
+
 ### S3 Szenarien als Dateien
 Daten getrennt von Code: Szenario (YAML/JSON) mit Zeitachse und Erwartungen; Runner beschleunigt Simulationszeit. Ergebnisse als Log + LCD-Verlauf.
 

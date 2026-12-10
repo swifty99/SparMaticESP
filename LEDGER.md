@@ -29,6 +29,7 @@
 - 2026-12-10 KB: mikrocontroller.net hat keine offene Lizenz (Autoren räumen nur dem Betreiber Rechte ein, siehe https://www.mikrocontroller.net/articles/Hilfe:Forum_Nutzungsbedingungen). → Vollkopie nur lokal in `kb/_mirror/` (gitignored), öffentlich eigene Faktennotizen mit Quellverweis. Verworfen: Vollkopie öffentlich (Urheberrecht), nur Linkliste (zu wenig Substanz).
 - 2026-12-10 AVR-Firmware-Basis: dl8dtl/sparmatic `C/` (Public Domain, Comet/Zero v2). Vorlage ESP-Link: DavidoTek/opencomet-vibe (MIT, ungetestet). Verworfen: OpenZero & Co. (keine Lizenz), GPL-Projekte (nur Lesereferenz). → `kb/notes/avr-firmware-kandidaten.md`
 - 2026-12-10 ISP: eigene ESPHome-External-Component, Bit-Bang (Erstkontakt ≤ 4 kHz, dann ~100 kHz), Logik nach Adafruit_AVRProg (MIT). Verworfen: HW-SPI (C6-Teiler nicht tief genug), STK500-über-TCP (unnötig), JTAG (nichts vorhanden, belegt PF4–7). → `kb/notes/esp-avr-isp.md`
+- 2026-12-10 Simulator-Link (`esplink.c`): RC-Anstieg auf PB1/PB2, Schwellen als garantierte Datenblattgrenzen (ESP 0,25/0,75·3,3 V, AVR 0,2/0,7 bzw. 0,3/0,6·VBAT), ESP-Pegel 0/1/x, Kippzeit per Cycle-Timer. Verworfen: typische Schwellen (verdecken VBAT < 2,48 V), Rechnen pro Zyklus. → `design.md` S4
 - 2026-12-10 OpenSpec `spec-driven`, Artefakte Deutsch, Tool-Integration Claude Code.
 
 ## Roadmap
