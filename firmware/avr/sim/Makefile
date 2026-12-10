@@ -24,7 +24,7 @@ build/sparsim: $(wildcard src/*.c src/*.h) $(LIBSIM) | build
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LIBSIM) $(LDFLAGS) $(LDLIBS)
 
 fw: build/fw/comet.elf
-	$(MAKE) -C fw/blink AVR=$(dir $(AVRBIN))
+	$(MAKE) -C fw/blink AVRGCC=$(AVRBIN)gcc
 
 # dl8dtl C/ unverändert, wie im Original-Makefile (8 MHz)
 build/fw/comet.elf: ext/dl8dtl/C/comet.c ext/dl8dtl/C/defines.h | build
