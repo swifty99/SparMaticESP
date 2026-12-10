@@ -31,6 +31,11 @@
 - 2026-12-10 ISP: eigene ESPHome-External-Component, Bit-Bang (Erstkontakt ≤ 4 kHz, dann ~100 kHz), Logik nach Adafruit_AVRProg (MIT). Verworfen: HW-SPI (C6-Teiler nicht tief genug), STK500-über-TCP (unnötig), JTAG (nichts vorhanden, belegt PF4–7). → `kb/notes/esp-avr-isp.md`
 - 2026-12-10 OpenSpec `spec-driven`, Artefakte Deutsch, Tool-Integration Claude Code.
 
+- 2026-12-10 AVR-Firmware: ein Change `avr-firmware-v1` (8 Capabilities), Code unter `firmware/avr/app/`; Sim-Ausbau als Tasks im Change `avr-simulator`, Lizenz eigener Change. Verworfen: ein Change je Modul (Querbezüge Link/UI/Regler zu eng).
+- 2026-12-10 Link: ESP ist Master, AVR weckt über PB1 und antwortet nur; CRC8 + Sequenznummer; Zeilenformat nach D2 bleibt (Festlegung), binärer Rahmen nur nach Jans Ja (`kb/notes/link-protokoll.md`). F_CPU ≤ 4 MHz (169PV unter 2,7 V). Verworfen: UART-Wake des H2, Manchester, 8 MHz.
+- 2026-12-10 Regler: Stufe 1 ereignisgesteuerter Schrittregler mit Totband und Sperrzeit, Stufe 2 lernt Öffnungspunkt, Haltestellung je Bereich, Totzeit, NTC-Versatz (`kb/notes/ventilregelung-lernend.md`). Verworfen: PID als Kern, MPC/Kalman, Auf/Zu-Takten, feste %-Schwellen.
+- 2026-12-10 Rückfallebene: Arten `halten`/`sollwert`/`minimum`, per Link setzbar, persistent.
+
 ## Roadmap
 1. Recherche/KB: Threads, Firmwares (Lizenz), ESPHome Thread/Zigbee + Sleep auf C6/C5, ESP-AVR-ISP, Energiebilanz.
 2. Architektur (`system-architecture`): Rollen, AVR↔ESP-Schnittstelle, Energie, Flash-Konzept.
@@ -55,6 +60,9 @@
 - Funk-MCU: ESP32-H2 (Fallback C6, C5 raus); H2-Devkit vorhanden. Thread als Sleepy End Device, Auto-Light-Sleep statt Deep Sleep (Deep Sleep = Rejoin 12–45 s pro Wake). Buck-Boost nötig (alle ESP 3,0–3,6 V), AVR + ESP an gemeinsamer 3,3-V-Schiene. Zigbee: kein climate, kein OTA → Thread. → `kb/notes/esp32-funk-und-schlaf.md`
 
 ## Offen
+- Jan: Link-Rahmen binär (SOF|LEN|TYPE|SEQ|Payload|CRC8, kleiner) statt Zeilenprotokoll D2? Bis dahin ASCII-Zeilen mit CRC8.
+- Jan: Lizenz laut `kb/notes/lizenz.md` — PolyForm NC für firmware/avr, GPL-3.0 für sim (simavr) und ESPHome-C++ (GPLv3-Runtime, NC unvereinbar), CC BY-NC-SA für hardware/mechanics; Zweitlizenz braucht CLA für Fremdbeiträge.
+- Prüfstand: Motorstrom-Anstieg bei Ventilkontakt, Impulse je mm Hub (Regelauflösung).
 - Simulator-Tempo: simavr lässt Timer0/1 im Power-Save laufen; mit dl8dtl nur ≈ 18× Echtzeit. Abhilfe: Power-Save in simavr nachbilden (Timer0/1 anhalten) — erst wenn lange Szenarien (Tage/Wochen) nötig sind.
 - PCB-Start blockiert nicht auf Comet-Messwerten (Jan, 2026-12-10): Prozessor-, Versorgungs- und Sensorteil sind ohne Comet entwerfbar. Kontaktierung zum Comet offen (Mini-USB-Stecker oder Federkontakte auf Pins/Pads) → erst nach Vermessung.
 - Adapter bekommt einen externen Sensor (Art/Zweck offen).
