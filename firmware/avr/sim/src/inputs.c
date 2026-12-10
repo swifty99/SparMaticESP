@@ -66,8 +66,23 @@ void inputs_encoder(int steps)
 		avr_cycle_timer_register(avr, 1, enc_tick, NULL);
 }
 
+/* Auflage B-014: PB1 ist Open Drain (Pull-up 47 k an VBAT). DDR und PORT beide 1
+ * = push-pull high = Treiberkonflikt, sobald der ESP low zieht. */
+static void portb_changed(struct avr_irq_t *irq, uint32_t v, void *p)
+{
+	(void)irq; (void)v; (void)p;
+	static int bad;
+	int now = avr->data[0x24] & avr->data[0x25] & BIT(1);   /* DDRB & PORTB */
+	if (now && !bad)
+		emit("%.6f fault link PB1 push-pull high (B-014: nur Open Drain)", sim_time());
+	bad = now;
+}
+
 void inputs_init(void)
 {
+	avr_irq_t *pb = avr_io_getirq(avr, AVR_IOCTL_IOPORT_GETIRQ('B'), 0);
+	avr_irq_register_notify(pb + IOPORT_IRQ_REG_PORT, portb_changed, NULL);
+	avr_irq_register_notify(pb + IOPORT_IRQ_DIRECTION_ALL, portb_changed, NULL);
 	for (int bit = 4; bit <= 7; bit++)
 		inputs_pin('B', bit, 1);
 	inputs_pin('B', 0, 1);

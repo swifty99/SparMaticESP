@@ -15,7 +15,7 @@ uv run python -m runner.scenario scenarios/comet-adaption.yaml   # Szenario mit 
 | --- | --- | --- |
 | `motor.c` | PE6 zu, PE7 auf, PE2 LED, PE1/PE3 Lichtschranke | Position in Lichtschranken-Impulsen, Endlagen blockieren, Strom steigt ab Ventilkontakt |
 | `analog.c` | ADC0–3 | NTC (B-Gleichung) am Teiler PF3/R1, Motorstrom über Shunt, AVCC = VBAT |
-| `inputs.c` | PB4 MENU, PB5 TIME, PB6 OK, PB7/PB0 Drehgeber, PE0 Batterie | extern getriebene Pins |
+| `inputs.c` | PB4 MENU, PB5 TIME, PB6 OK, PB7/PB0 Drehgeber, PE0 Batterie, PB1 | extern getriebene Pins; Regel B-014: PB1 push-pull high → `fault` |
 | `lcd.c` | LCDDR0–19, LCD_vect | Rohbild bei Änderung, Start-of-Frame-Interrupt |
 
 Parameter in `struct model` (`sparsim.c`), per `-s key=wert` oder `set key wert`. Mit „vorläufig“ markierte Werte sind geschätzt, Messung am Comet steht aus.
