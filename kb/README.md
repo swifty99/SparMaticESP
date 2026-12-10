@@ -5,6 +5,11 @@ Referenz für alle Arbeit. Öffentlich: eigene Notizen in `kb/notes/` mit Quell-
 ## Notizen
 - [Sparmatic Hardware-Fakten](notes/sparmatic-hardware.md) — Modelle, MCU, LCD, Motor/Lichtschranke, Batterieerkennung, ISP/JTAG/Mini-USB, Alternativ-Firmwares.
 
+- [Comet aktuelle Revision](notes/comet-aktuelle-revision.md) — Verfügbarkeit 2026, Controller-Belege, Lock-Bits.
+- [AVR-Firmware-Kandidaten](notes/avr-firmware-kandidaten.md) — Lizenzvergleich, Comet-Pinbelegung.
+- [ESP als AVR-ISP](notes/esp-avr-isp.md) — Implementierungen, Protokoll ATmega169, Elektrik.
+- [ESP32 Funk & Schlaf](notes/esp32-funk-und-schlaf.md) — H2/C6/C5, Thread/Zigbee in ESPHome, Energiebilanz.
+
 ## Primärquelle
 - https://www.mikrocontroller.net/articles/Sparmatic_Heizungsthermostate — lokal: `_mirror/mikrocontroller-net/sparmatic-heizungsthermostate.md` (2026-12-10).
 

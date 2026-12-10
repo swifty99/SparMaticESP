@@ -12,6 +12,8 @@
 
 ## Entscheidungen (Agent)
 - 2026-12-10 KB: mikrocontroller.net hat keine offene Lizenz (Autoren räumen nur dem Betreiber Rechte ein, siehe https://www.mikrocontroller.net/articles/Hilfe:Forum_Nutzungsbedingungen). → Vollkopie nur lokal in `kb/_mirror/` (gitignored), öffentlich eigene Faktennotizen mit Quellverweis. Verworfen: Vollkopie öffentlich (Urheberrecht), nur Linkliste (zu wenig Substanz).
+- 2026-12-10 AVR-Firmware-Basis: dl8dtl/sparmatic `C/` (Public Domain, Comet/Zero v2). Vorlage ESP-Link: DavidoTek/opencomet-vibe (MIT, ungetestet). Verworfen: OpenZero & Co. (keine Lizenz), GPL-Projekte (nur Lesereferenz). → `kb/notes/avr-firmware-kandidaten.md`
+- 2026-12-10 ISP: eigene ESPHome-External-Component, Bit-Bang (Erstkontakt ≤ 4 kHz, dann ~100 kHz), Logik nach Adafruit_AVRProg (MIT). Verworfen: HW-SPI (C6-Teiler nicht tief genug), STK500-über-TCP (unnötig), JTAG (nichts vorhanden, belegt PF4–7). → `kb/notes/esp-avr-isp.md`
 - 2026-12-10 OpenSpec `spec-driven`, Artefakte Deutsch, Tool-Integration Claude Code.
 
 ## Roadmap
@@ -23,8 +25,13 @@
 6. `adapter-hw-requirements` → PCB-dev; `mechanics`.
 7. Feldtest, Nachbauanleitung, Release.
 
+## Vorschlag, Entscheidung Jan
+- Funk-MCU: ESP32-H2 (Fallback C6, C5 raus), Thread als Sleepy End Device, Auto-Light-Sleep statt Deep Sleep (Deep Sleep = Rejoin 12–45 s pro Wake). Buck-Boost nötig (alle ESP 3,0–3,6 V), AVR + ESP an gemeinsamer 3,3-V-Schiene. Zigbee: kein climate, kein OTA → Thread. → `kb/notes/esp32-funk-und-schlaf.md`
+
 ## Offen
-- Aktuelle Comet-Revision: noch ATmega169? ISP/JTAG-Zugang?
-- ISP vom ESP: ≤ 20 kHz beim Erstkontakt, Pegel 3,0 V (2×AA) vs. ESP 3,3 V; Reset nicht an Mini-USB → Reset-Pad nötig.
+- Comet-Revision 2026: ATmega169 plausibel, nicht belegt → 1 Gerät kaufen, Chip/Label fotografieren, Signatur/Fuses/Lock lesen (Original-FW ist gelockt, kein Backup möglich). → `kb/notes/comet-aktuelle-revision.md`
+- Lichtschranken-Ausgang PE1 oder PE3 (revisionsabhängig?) → messen.
+- Ruhestrom H2 Light Sleep auf eigener HW; AVR-GPIO-Wake aus Light Sleep in ESPHome.
+- Reset nicht an Mini-USB → Reset-Pad/Lötpunkt; RESET über N-MOSFET mit Gate-Pulldown.
 - Basis-Firmware: dl8dtl/sparmatic, OpenZero, NerdyProjects/sparmatic-zero, openHR20 sichten (Lizenzen prüfen).
 - KB: Forenthreads (86596, 153235, 160462, 237375) auswerten → `kb/notes/`, Mirror lokal.
