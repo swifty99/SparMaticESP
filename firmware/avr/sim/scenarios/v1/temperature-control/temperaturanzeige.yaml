@@ -1,0 +1,13 @@
+name: NTC-Änderung erscheint nach höchstens einem Messintervall im LCD
+req: temperature-control/Raumtemperatur messen
+scenario: Temperaturanzeige
+firmware: [comet, app]
+model: {temp: 20}
+steps:
+  - expect_lcd: {text: "IN[5S]T", within: 8}          # Testgrenze
+  - run: 1                                             # dl8dtl verwirft OK in den ersten ~0,3 s nach INST
+  - press: ok
+  - expect_lcd: {text: "^ ?\\d?\\d\\.\\d°$", within: 30}   # Normalanzeige; Testgrenze
+  - expect_lcd: {text: "^ ?(19\\.[5-9]|20\\.[0-4])°$", within: 30}
+  - set: {temp: 18}
+  - expect_lcd: {text: "^ ?(17\\.[5-9]|18\\.[0-4])°$", within: {comet: 110, app: null}}   # Testgrenze: dl8dtl misst alle 100 s (ADCPrescaler im Sekundentakt), Anzeige im 8-s-Wechsel

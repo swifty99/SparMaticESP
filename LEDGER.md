@@ -36,6 +36,7 @@
 - 2026-12-10 Link: ESP ist Master, AVR weckt über PB1 und antwortet nur; CRC8 + Sequenznummer; Zeilenformat nach D2 bleibt (Festlegung), binärer Rahmen nur nach Jans Ja (`kb/notes/link-protokoll.md`). F_CPU ≤ 4 MHz (169PV unter 2,7 V). Verworfen: UART-Wake des H2, Manchester, 8 MHz.
 - 2026-12-10 Regler: Stufe 1 ereignisgesteuerter Schrittregler mit Totband und Sperrzeit, Stufe 2 lernt Öffnungspunkt, Haltestellung je Bereich, Totzeit, NTC-Versatz (`kb/notes/ventilregelung-lernend.md`). Verworfen: PID als Kern, MPC/Kalman, Auf/Zu-Takten, feste %-Schwellen.
 - 2026-12-10 Rückfallebene: Arten `halten`/`sollwert`/`minimum`, per Link setzbar, persistent.
+- 2026-12-10 Spec-Szenarien v1: ein YAML je Spec-Scenario unter `firmware/avr/sim/scenarios/v1/<capability>/`, je Firmware (comet, app) ein Testfall; dl8dtl-Lücken als xfail mit Grund; Werte je Firmware als Variante `{comet: …, app: …}`, offener app-Wert (`null`) → skip; fehlende Gegenstellen (ESP-Fake, Neustart mit EEPROM, Build-Varianten, Raummodell) → skip. Verworfen: app-Werte von dl8dtl übernehmen (Scheinfestlegung), Szenarien nur gegen app (keine Referenz).
 
 ## Roadmap
 1. Recherche/KB: Threads, Firmwares (Lizenz), ESPHome Thread/Zigbee + Sleep auf C6/C5, ESP-AVR-ISP, Energiebilanz.
@@ -61,6 +62,7 @@
 - Funk-MCU: ESP32-H2 (Fallback C6, C5 raus); H2-Devkit vorhanden. Thread als Sleepy End Device, Auto-Light-Sleep statt Deep Sleep (Deep Sleep = Rejoin 12–45 s pro Wake). Buck-Boost nötig (alle ESP 3,0–3,6 V), AVR + ESP an gemeinsamer 3,3-V-Schiene. Zigbee: kein climate, kein OTA → Thread. → `kb/notes/esp32-funk-und-schlaf.md`
 
 ## Offen
+- local-ui: Darstellung von Adaptionsfehler, Blockade, Fenster offen (LCD hat kein Fenstersymbol) und Funkausfall festlegen; die v1-Szenarien haben dort Platzhalter (`app: null`).
 - Jan: Link-Rahmen binär (SOF|LEN|TYPE|SEQ|Payload|CRC8, kleiner) statt Zeilenprotokoll D2? Bis dahin ASCII-Zeilen mit CRC8.
 - Jan: Lizenz laut `kb/notes/lizenz.md` — PolyForm NC für firmware/avr, GPL-3.0 für sim (simavr) und ESPHome-C++ (GPLv3-Runtime, NC unvereinbar), CC BY-NC-SA für hardware/mechanics; Zweitlizenz braucht CLA für Fremdbeiträge.
 - Prüfstand: Motorstrom-Anstieg bei Ventilkontakt, Impulse je mm Hub (Regelauflösung).

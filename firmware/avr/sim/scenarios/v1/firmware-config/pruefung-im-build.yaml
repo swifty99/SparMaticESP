@@ -1,0 +1,8 @@
+name: Zahlenliteral als Parameter im Quellcode → Build-Prüfung schlägt fehl
+req: firmware-config/Eine Konfigurationsdatei
+scenario: Prüfung im Build
+firmware: [comet, app]
+xfail:
+  comet: dl8dtl hat keine Konfigurationsdatei und kein Link-Protokoll
+steps:
+  - build: {inject_literal: true, expect: fail}

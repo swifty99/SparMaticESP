@@ -1,0 +1,17 @@
+name: Nach Adaption Temperatur mit Grad und Ventilbalken
+req: local-ui/Normalanzeige
+scenario: Gerät läuft
+firmware: [comet, app]
+model: {temp: 20, pos_contact: 250, pos_max: 380}
+xfail:
+  comet: dl8dtl-Balken zeigt das Zeitprogramm, nicht die Ventilstellung
+steps:
+  - expect_lcd: {text: "IN[5S]T", within: 8}          # Testgrenze
+  - run: 1                                             # dl8dtl verwirft OK in den ersten ~0,3 s nach INST
+  - press: ok
+  - expect_lcd: {text: "^ ?\\d?\\d\\.\\d°$", within: 30}   # Normalanzeige; Testgrenze
+  - expect_valve_bar: {tol: 2, within: 5}              # Testgrenze ±2 Segmente
+  - set: {temp: 15}
+  - expect_motor: {dir: open, within: {comet: 110, app: null}}   # Testgrenze: Messintervall
+  - expect_motor: {dir: stop, within: 10}
+  - expect_valve_bar: {tol: 2, within: 5}

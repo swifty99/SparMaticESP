@@ -1,0 +1,15 @@
+name: Uhrzeit vom ESP, TIME zeigt sie plus vergangene Zeit
+req: power-clock/Uhr
+scenario: Zeit setzen
+firmware: [comet, app]
+xfail:
+  comet: dl8dtl hat kein Link-Protokoll
+steps:
+  - expect_lcd: {text: "IN[5S]T", within: 8}          # Testgrenze
+  - run: 1                                             # dl8dtl verwirft OK in den ersten ~0,3 s nach INST
+  - press: ok
+  - expect_lcd: {text: "^ ?\\d?\\d\\.\\d°$", within: 30}   # Normalanzeige; Testgrenze
+  - esp: {send: set_time, time: "12:34:00"}
+  - run: 120
+  - press: time
+  - expect_lcd: {text: "^12:3[67]$", within: 1}       # 12:34 + 2 min

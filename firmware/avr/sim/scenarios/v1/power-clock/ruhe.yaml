@@ -1,0 +1,14 @@
+name: Ohne Ereignisse überwiegend Power-Save, Timer0/1 und ADC aus
+req: power-clock/Schlaf
+scenario: Ruhe
+firmware: [comet, app]
+model: {temp: 20}
+xfail:
+  comet: dl8dtl lässt Timer0 (CTC, Prescaler 1, Beeper) dauerhaft laufen
+steps:
+  - expect_lcd: {text: "IN[5S]T", within: 8}          # Testgrenze
+  - run: 1                                             # dl8dtl verwirft OK in den ersten ~0,3 s nach INST
+  - press: ok
+  - expect_lcd: {text: "^ ?\\d?\\d\\.\\d°$", within: 30}   # Normalanzeige; Testgrenze
+  - run: 30
+  - expect_sleep: {during: 120, min_ratio: 0.5, timers_off: true, samples: 40}   # „überwiegend“ = Mehrheit; Dauer Testgrenze

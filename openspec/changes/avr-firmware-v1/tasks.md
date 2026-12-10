@@ -3,7 +3,7 @@ Ein Modul gehört einem Agenten. Fertig heißt: Szenarien `scenarios/v1/<capabil
 ## 1. Gerüst (Koordinator)
 - [x] 1.1 `firmware/avr/app/`: config.yaml, genconfig/genfont/lint_literals, Makefile → `sim/build/fw/app.elf`
 - [x] 1.2 HAL (Takt, Pins, LCD, ADC, Timer2-Tick, PCINT-Hooks, Schlaf), Ereignisschleife, `state.h`, Modul-Stubs, `lcd.c`
-- [ ] 1.3 Runner: Szenarien je Firmware (`comet`/`app`), `req`-Feld, Abdeckungsliste
+- [x] 1.3 Runner: Szenarien je Firmware (`comet`/`app`), `req`-Feld, Abdeckungsliste
 - [ ] 1.4 Host-Test-Anbindung `firmware/avr/test/` an reine Logikdateien
 
 ## 2. Motor/Adaption — valve-drive

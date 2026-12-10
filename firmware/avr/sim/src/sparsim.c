@@ -61,7 +61,7 @@ int model_set(const char *key, const char *val)
 		{ "i_free", &M.i_free }, { "i_stall", &M.i_stall }, { "pulse_hz", &M.pulse_hz },
 		{ "pos_max", NULL, &M.pos_max }, { "pos_contact", NULL, &M.pos_contact },
 		{ "pos", NULL, &M.pos }, { "sensor_pin", NULL, &M.sensor_pin },
-		{ "trace_pins", NULL, &M.trace_pins }, { "tick", &M.tick },
+		{ "trace_pins", NULL, &M.trace_pins }, { "tick", &M.tick }, { "jam", NULL, &M.jam },
 	};
 	for (size_t n = 0; n < sizeof t / sizeof *t; n++) {
 		if (strcmp(key, t[n].k))
@@ -227,7 +227,7 @@ static int command(const char *line)
 			     (unsigned long long)avr->cycle, (unsigned long long)slept,
 			     (unsigned long long)sleep_frozen_cycles);
 		} else if (!strcmp(cmd, "pos")) {
-			emit("%.6f pos %d", sim_time(), M.pos);
+			emit("%.6f pos %d max=%d contact=%d", sim_time(), M.pos, M.pos_max, M.pos_contact);
 		} else if (!strcmp(cmd, "esp")) {
 			esplink_cmd(line);
 		} else if (!strcmp(cmd, "quit")) {

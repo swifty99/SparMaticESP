@@ -1,0 +1,17 @@
+name: Motortest auf/zu meldet Impulse und Strom je Richtung
+req: commissioning/Inbetriebnahme-Modus
+scenario: Motortest
+firmware: [comet, app]
+xfail:
+  comet: dl8dtl hat keinen Inbetriebnahme-Modus
+steps:
+  - expect_lcd: {text: "IN[5S]T", within: 8}          # Testgrenze
+  - run: 1                                             # dl8dtl verwirft OK in den ersten ~0,3 s nach INST
+  - press: ok
+  - expect_lcd: {text: "^ ?\\d?\\d\\.\\d°$", within: 30}   # Normalanzeige; Testgrenze
+  - esp: {send: commissioning, step: motor}
+  - expect_motor: {dir: open, within: 5}
+  - expect_motor: {dir: stop, within: 30}
+  - expect_motor: {dir: close, within: 5}
+  - expect_motor: {dir: stop, within: 30}
+  - esp: {expect: commissioning, fields: {pulses_open: int, pulses_close: int, current_open: int, current_close: int}}

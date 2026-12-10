@@ -36,6 +36,14 @@ build/fw/comet.elf: ext/dl8dtl/C/comet.c ext/dl8dtl/C/defines.h | build
 
 test: all
 	uv run pytest -q
+	uv run python tools/coverage.py
+
+# lange Szenarien (slow: true, Stunden/Tage Simulationszeit)
+test-slow: all
+	uv run pytest -q -m slow
+
+coverage:
+	uv run python tools/coverage.py
 
 build:
 	mkdir -p $@
@@ -43,4 +51,4 @@ build:
 clean:
 	rm -rf build
 
-.PHONY: all fw test clean
+.PHONY: all fw test test-slow coverage clean

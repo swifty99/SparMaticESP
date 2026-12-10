@@ -1,0 +1,15 @@
+name: Parameter in der Konfigurationsdatei ändern → anderes Verhalten ohne Codeänderung
+req: firmware-config/Eine Konfigurationsdatei
+scenario: Parameter ändern
+firmware: [comet, app]
+model: {temp: 18}
+xfail:
+  comet: dl8dtl hat keine Konfigurationsdatei und kein Link-Protokoll
+steps:
+  - build: {config: {setpoint_step: 1.0}}              # Beispielparameter; Name aus app-Konfig
+  - expect_lcd: {text: "IN[5S]T", within: 8}          # Testgrenze
+  - run: 1                                             # dl8dtl verwirft OK in den ersten ~0,3 s nach INST
+  - press: ok
+  - expect_lcd: {text: "^ ?\\d?\\d\\.\\d°$", within: 30}   # Normalanzeige; Testgrenze
+  - enc: 1
+  - expect_lcd: {text: {app: null}, within: 1}         # Sollwert + 1,0

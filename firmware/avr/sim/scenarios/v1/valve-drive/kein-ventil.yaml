@@ -1,0 +1,15 @@
+name: Ohne Ventil kein Kontakt im Maximalweg → Abbruch mit Adaptionsfehler
+req: valve-drive/Montageposition und Adaption
+scenario: Kein Ventil montiert
+firmware: [comet, app]
+model: {pos_contact: 5000, pos_max: 6000}              # kein Stößel, Spindel läuft frei
+xfail:
+  comet: dl8dtl beendet die Adaption nach MaxAdaptWay (400 Impulse) ohne Fehler und geht in die Normalanzeige
+steps:
+  - expect_lcd: {text: "IN[5S]T", within: 8}
+  - run: 1
+  - press: ok
+  - expect_motor: {dir: close, within: 1}
+  - expect_motor: {dir: stop, within: 60}              # Testgrenze, Maximalweg aus Konfig
+  - expect_lcd: {text: "^ ?\\d?\\d\\.\\d°$", absent: true, within: 30}   # keine Normalanzeige
+  - expect_lcd: {text: {app: null}, within: 5}         # Text Adaptionsfehler in local-ui noch offen

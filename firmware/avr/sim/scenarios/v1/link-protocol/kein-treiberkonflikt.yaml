@@ -1,0 +1,16 @@
+name: Kein Fault auf PB1/PB2 bei Betrieb und Link-Verkehr
+req: link-protocol/Physik nach D2 und B-014
+scenario: Kein Treiberkonflikt
+firmware: [comet, app]
+model: {temp: 20}
+xfail:
+  comet: dl8dtl Soft-SPI treibt PB1 push-pull high (B-014)
+steps:
+  - expect_lcd: {text: "IN[5S]T", within: 8}          # Testgrenze
+  - run: 1                                             # dl8dtl verwirft OK in den ersten ~0,3 s nach INST
+  - press: ok
+  - expect_lcd: {text: "^ ?\\d?\\d\\.\\d°$", within: 30}   # Normalanzeige; Testgrenze
+  - run: 60                                            # dl8dtl sendet je Messung per Soft-SPI
+  - expect_no_fault: true
+  - esp: {send: poll, repeat: 20, every: 5}
+  - expect_no_fault: true
