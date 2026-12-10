@@ -1,0 +1,10 @@
+#!/bin/sh
+# Holt Fremdquellen mit fester Version nach ext/ (gitignored).
+# simavr ist GPL-3.0; der Simulator wird dadurch GPL-3.0, die Firmware nicht.
+set -eu
+cd "$(dirname "$0")"
+SIMAVR_REV=13d4ed32433ad7a37bb757b7e0f7dbb5373396c0 # v1.8-41, 2026-11-19
+mkdir -p ext
+[ -d ext/simavr ] || git clone -q https://github.com/buserror/simavr.git ext/simavr
+git -C ext/simavr fetch -q origin
+git -C ext/simavr checkout -q "$SIMAVR_REV"

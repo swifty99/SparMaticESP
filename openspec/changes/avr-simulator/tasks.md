@@ -1,6 +1,6 @@
 ## 1. Grundgerüst
-- [ ] 1.1 avr-gcc/avr-libc und simavr (brew/Quelle) installieren, Versionen in `kb/notes/pruefstand.md`
-- [ ] 1.2 simavr-Kern ATmega169 prüfen: LCD, Timer2-async 32 kHz, Sleep-Modi, PCINT → Lücken in `kb/notes/avr-simulator.md`
+- [x] 1.1 avr-gcc/avr-libc und simavr (brew/Quelle) installieren, Versionen in `kb/notes/pruefstand.md`
+- [x] 1.2 simavr-Kern ATmega169 prüfen: LCD, Timer2-async 32 kHz, Sleep-Modi, PCINT → Lücken in `kb/notes/avr-simulator.md`
 - [ ] 1.3 Minimal-Firmware (Blink PE6, Timer2-Uhr) läuft im Simulator, GDB hält an
 
 ## 2. Peripheriemodelle

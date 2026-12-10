@@ -22,6 +22,8 @@
 - 2026-12-10 Nächste Session: Sparmatic-Simulator, AVR-Firmware offboard bauen und testen (Change `avr-simulator`).
 
 ## Entscheidungen (Agent)
+- 2026-12-10 Simulator: simavr aus Quelle (fester Commit, `firmware/avr/sim/fetch.sh` → `ext/`, gitignored) gegen avr-gcc@15. Verworfen: Homebrew-Formel (zieht avr-gcc@9), Git-Submodul (Fetch-Skript hält Fremdcode wie dl8dtl einheitlich draußen), Ubuntu-Paket `libsimavr-dev` in CI (andere Version als lokal).
+- 2026-12-10 Simulator-Szenarien: YAML-Dateien, Python-Runner (pytest) steuert den C-Simulator über Zeilenprotokoll auf stdin/stdout; ESP-Fake ebenfalls Python. Verworfen: YAML-Parser in C (Prüfungen umständlich), ESPHome-Komponente im Host-Build (langsamer, Protokoll noch offen).
 - 2026-12-10 KB: mikrocontroller.net hat keine offene Lizenz (Autoren räumen nur dem Betreiber Rechte ein, siehe https://www.mikrocontroller.net/articles/Hilfe:Forum_Nutzungsbedingungen). → Vollkopie nur lokal in `kb/_mirror/` (gitignored), öffentlich eigene Faktennotizen mit Quellverweis. Verworfen: Vollkopie öffentlich (Urheberrecht), nur Linkliste (zu wenig Substanz).
 - 2026-12-10 AVR-Firmware-Basis: dl8dtl/sparmatic `C/` (Public Domain, Comet/Zero v2). Vorlage ESP-Link: DavidoTek/opencomet-vibe (MIT, ungetestet). Verworfen: OpenZero & Co. (keine Lizenz), GPL-Projekte (nur Lesereferenz). → `kb/notes/avr-firmware-kandidaten.md`
 - 2026-12-10 ISP: eigene ESPHome-External-Component, Bit-Bang (Erstkontakt ≤ 4 kHz, dann ~100 kHz), Logik nach Adafruit_AVRProg (MIT). Verworfen: HW-SPI (C6-Teiler nicht tief genug), STK500-über-TCP (unnötig), JTAG (nichts vorhanden, belegt PF4–7). → `kb/notes/esp-avr-isp.md`

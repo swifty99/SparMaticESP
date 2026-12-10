@@ -9,7 +9,7 @@ Ports ändern sich beim Umstecken; Zuordnung immer über MAC (`esptool chip-id`)
 | AVR-Programmer | AVR Dragon | — | — | `avrdude -c dragon_isp` |
 | Strommessung | µA-Messgerät (Jan) | — | — | — |
 
-Werkzeuge: ESPHome 2026.11.2 (`uv tool`), avrdude 8.3 (Homebrew).
+Werkzeuge: ESPHome 2026.11.2 (`uv tool`), avrdude 8.3 (Homebrew), avr-gcc 15.3.0 (`osx-cross/avr/avr-gcc@15`, keg-only: `$(brew --prefix avr-gcc@15)/bin`), avr-binutils 2.47, avr-gdb 17.2, simavr 13d4ed3 aus Quelle (`firmware/avr/sim/fetch.sh`).
 Andere am Mac hängende ESP32 (6×) und CP2102 gehören nicht zum Projekt.
 
 ## Erkenntnisse H2-Spike (2026-12-10)

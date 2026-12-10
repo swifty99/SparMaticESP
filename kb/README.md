@@ -9,6 +9,7 @@ Referenz für alle Arbeit. Öffentlich: eigene Notizen in `kb/notes/` mit Quell-
 - [AVR-Firmware-Kandidaten](notes/avr-firmware-kandidaten.md) — Lizenzvergleich, Comet-Pinbelegung.
 - [ESP als AVR-ISP](notes/esp-avr-isp.md) — Implementierungen, Protokoll ATmega169, Elektrik.
 - [Adapter-HW-Schnittstelle](notes/adapter-hw-schnittstelle.md) — Signale, Spannungen, Wake-Pins, Firmware-Auflagen.
+- [simavr ATmega169P](notes/avr-simulator.md) — Abdeckung, Lücken (LCD, Timer2-async, Sleep).
 - [Prüfstand](notes/pruefstand.md) — Geräte, MACs, Ports, Werkzeuge.
 - [ESP32 Funk & Schlaf](notes/esp32-funk-und-schlaf.md) — H2/C6/C5, Thread/Zigbee in ESPHome, Energiebilanz.
 

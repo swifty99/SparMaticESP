@@ -1,0 +1,15 @@
+# simavr und ATmega169P — Abdeckung und Lücken
+
+Quelle: simavr `simavr/cores/sim_mega169.c`, `sim/avr_timer.c`, `sim/sim_core.c` @ 13d4ed3 (v1.8-41, 2026-11-19), https://github.com/buserror/simavr
+
+| Funktion | Stand in simavr | Folge für uns |
+| --- | --- | --- |
+| Ports A–G, PCINT | PE0–7 = PCINT0–7 (PCMSK0), PB0–7 = PCINT8–15 (PCMSK1), INT0 an PD1 | Tasten/Drehgeber/Link-Wake direkt nutzbar |
+| Timer0/1/2, ADC (inkl. Bandgap-Kanal 30), USART0, SPI, EEPROM, Watchdog, Analogkomparator | vorhanden | — |
+| Timer2 asynchron (AS2) | Takt nur virtuell: `AVR_IOCTL_TIMER_SET_VIRTCLK('2')` mit 32768 Hz setzen, sonst steht Timer2 | Simulator setzt den virtuellen Takt beim Start |
+| ASSR-Busy-Bits (TCN2UB …) | nicht modelliert, lesen 0 | Warte-Schleifen laufen sofort durch (harmlos) |
+| SLEEP | ein Modus für alle: springt zum nächsten Timer-Ereignis; Timer0/1 laufen im Power-Save weiter | Uhr/Wake stimmen; Fehler „Timer0/1 im Schlaf aktiv" bleibt unsichtbar |
+| LCD-Controller (LCDCRA–LCDDR18, LCD_vect) | fehlt, Register sind nur Speicher | eigenes Modell: Schreibzugriffe mitschneiden, Start-of-Frame-Interrupt selbst erzeugen |
+| USI | fehlt | Comet nutzt ihn nicht (Link ist Soft-UART) |
+
+Werkzeug: Homebrew-Formel `osx-cross/avr/simavr` hängt an avr-gcc@9 → simavr aus Quelle gegen avr-gcc@15 bauen (`firmware/avr/sim/fetch.sh`).
