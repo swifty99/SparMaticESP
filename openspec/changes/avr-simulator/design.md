@@ -21,6 +21,12 @@ Host-Unit-Tests für reine Logik (schnell, Fehlerort klar) + simavr für das ech
 ### S3 Szenarien als Dateien
 Daten getrennt von Code: Szenario (YAML/JSON) mit Zeitachse und Erwartungen; Runner beschleunigt Simulationszeit. Ergebnisse als Log + LCD-Verlauf.
 
+### S4 Schlafmodi ohne simavr-Patch
+simavr kennt nur einen Schlaf und lässt alle Timer laufen. sparsim hängt sich in `avr->sleep`: beim Einschlafen nimmt es die Cycle-Timer der laut SMCR gestoppten Module (Timer0/1/2, ADC) aus der Warteschlange, beim Aufwachen trägt es sie um die Schlafdauer verschoben wieder ein und verschiebt `tov_base` der Timer (TCNT zählt dort weiter, wo er stand). Nutzt nur öffentliche Header (`sim_cycle_timers.h`, `avr_timer.h`). Verworfen: Patch in `ext/simavr` (Fremdcode, fester Commit, Patch-Pflege bei jedem Update; nur nötig, falls die Strukturen sich ändern); CS-Bits beim Schlaf auf 0 schreiben (Prescaler-/TCNT-Rückschreiben fehleranfällig, 16-Bit-TEMP-Register).
+
+### S5 Echtzeit im Zeilenprotokoll
+Zwei Betriebsarten: Schritt (`run <s>` blockiert, wie bisher, für Szenarien) und Freilauf (`realtime <f>|max`): die Simulation läuft in Scheiben, dazwischen poll(stdin); jeder Befehl antwortet sofort mit `ok <t>`. Ein Stopp-Zeitgeber an der Zielzeit verhindert, dass ein langer SLEEP-Sprung über die Wanduhr hinausschießt. Verworfen: Thread pro stdin (simavr ist nicht threadsicher), simavrs `avr_callback_sleep_raw` (blockiert mit usleep, nimmt keine Befehle an).
+
 ## Risks / Trade-offs
 - [Modell ≠ Comet] → Modellparameter aus Messungen am echten Gerät nachziehen (Task 1 `system-architecture`); bis dahin Werte aus der Literatur, als vorläufig markiert.
 - [simavr-Lücken (LCD, Timer2-async, Sleep-Modi)] → fehlende Teile im eigenen Modell oder als Patch upstream.

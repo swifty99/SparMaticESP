@@ -21,6 +21,28 @@ Der Simulator SHALL die Leitungen PB1–PB3 an einen ESP-Fake anbinden, sodass d
 - **WHEN** der ESP-Fake einen neuen Sollwert sendet
 - **THEN** übernimmt die Firmware ihn und bestätigt über den Link
 
+### Requirement: Schlafmodi
+Der Simulator SHALL beim SLEEP die Taktdomänen anhalten, die der ATmega169P im per SMCR gewählten Modus stoppt: in allen Modi außer Idle stehen Timer0, Timer1 und ADC (ADC läuft in ADC Noise Reduction); Timer2 läuft nur asynchron (AS2) in Power-save und ADC Noise Reduction.
+
+#### Scenario: Timer0 im Power-save
+- **WHEN** eine Firmware Timer0 laufen lässt und im Power-save schläft
+- **THEN** zählt Timer0 während des Schlafs nicht, Timer2 weckt weiter im Takt
+
+#### Scenario: Timer0 im Idle
+- **WHEN** dieselbe Firmware im Idle schläft
+- **THEN** zählt Timer0 weiter
+
+### Requirement: Echtzeitmodus
+Der Simulator SHALL die Simulationszeit wahlweise an die Wanduhr koppeln (Faktor > 0 frei wählbar oder „so schnell wie möglich“), pausieren und fortsetzen können und Befehle auch während des Laufs annehmen; Ereignisse werden weiter zeilenweise ausgegeben.
+
+#### Scenario: Zeitraffer
+- **WHEN** Echtzeit mit Faktor f läuft
+- **THEN** schreitet die Simulationszeit um f × Wanduhrzeit fort
+
+#### Scenario: Pause
+- **WHEN** der Lauf pausiert ist
+- **THEN** steht die Simulationszeit, bis er fortgesetzt wird; Befehle werden weiter beantwortet
+
 ### Requirement: Debuggen
 Der Simulator SHALL einen GDB-Zugang zum simulierten AVR bieten.
 

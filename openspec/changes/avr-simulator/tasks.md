@@ -19,3 +19,9 @@
 
 ## 5. ESP-Link
 - [ ] 5.1 ESP-Fake an PB1–PB3 (Soft-UART-Bitstrom, Wake) — Protokoll folgt aus `avr-esp-protocol`
+
+## 6. Schlafmodi und Echtzeit
+- [x] 6.1 Schlafmodi nach SMCR: Timer0/1 (und Timer2/ADC je Modus) stehen im Schlaf, ohne simavr-Patch; Test-Firmware `fw/psave`
+- [x] 6.2 Tempo dl8dtl vorher/nachher messen → `kb/notes/avr-simulator.md`
+- [x] 6.3 Echtzeitmodus: `realtime <faktor>|max|off`, `pause`, `resume`, Befehle während des Laufs (stdin poll); README
+- [x] 6.4 Tests: Power-Save/Idle, Echtzeit und Pause (pytest)

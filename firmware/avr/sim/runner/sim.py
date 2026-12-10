@@ -1,5 +1,8 @@
 """Steuert einen sparsim-Prozess über das Zeilenprotokoll auf stdin/stdout."""
+import queue
 import subprocess
+import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -28,11 +31,29 @@ class Sim:
         cmd.append(str(elf))
         self.proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      stderr=subprocess.DEVNULL, text=True, bufsize=1)
+        # Lesefaden: im Echtzeitmodus kommen Zeilen auch ohne Befehl
+        self._lines = queue.Queue()
+        threading.Thread(target=self._reader, daemon=True).start()
         self.t = 0.0
         self.events: list[Event] = []
         self.lcd = lcdmod.decode("00" * 20)
         self.motor = "stop"
         self.pos = None
+
+    def _reader(self):
+        for out in self.proc.stdout:
+            self._lines.put(out.strip())
+        self._lines.put(None)
+
+    def _next(self, timeout=None):
+        """Nächste Ausgabezeile; None bei Prozessende, TimeoutError bei Zeitablauf."""
+        while True:
+            try:
+                out = self._lines.get(timeout=timeout)
+            except queue.Empty:
+                raise TimeoutError from None
+            if out is None or (out and not out.startswith("Loaded ")):
+                return out
 
     def _parse(self, line):
         parts = line.split()
@@ -47,6 +68,8 @@ class Sim:
             self.pos = int(ev.args[1].split("=")[1])
         elif ev.kind == "pos":
             self.pos = int(ev.args[0])
+        elif ev.kind in ("time", "paused"):
+            self.t = ev.t
         elif ev.kind == "cpu":
             raise SimError(f"CPU {line}")
         self.events.append(ev)
@@ -57,15 +80,30 @@ class Sim:
         self.proc.stdin.write(line + "\n")
         self.proc.stdin.flush()
         new = []
-        for out in self.proc.stdout:
-            out = out.strip()
-            if not out or out.startswith("Loaded "):
-                continue
+        while (out := self._next()) is not None:
             if out.startswith("ok "):
                 self.t = float(out.split()[1])
                 return new
             new.append(self._parse(out))
         raise SimError("sparsim beendet")
+
+    def events_until(self, pred, timeout):
+        """Echtzeitmodus: liest Ereignisse, bis pred(ev) wahr ist; None bei Zeitablauf."""
+        end = time.monotonic() + timeout
+        while (left := end - time.monotonic()) > 0:
+            try:
+                out = self._next(left)
+            except TimeoutError:
+                return None
+            if out is None:
+                raise SimError("sparsim beendet")
+            if out.startswith("ok "):
+                self.t = float(out.split()[1])
+                continue
+            ev = self._parse(out)
+            if pred(ev):
+                return ev
+        return None
 
     def run(self, secs):
         return self.cmd(f"run {secs}")
