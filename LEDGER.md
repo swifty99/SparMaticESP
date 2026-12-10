@@ -22,6 +22,7 @@
 - 2026-12-10 Nächste Session: Sparmatic-Simulator, AVR-Firmware offboard bauen und testen (Change `avr-simulator`).
 
 - 2026-12-10 Lizenz (Jan): wie `kb/notes/lizenz.md` — PolyForm Noncommercial 1.0.0 für firmware/avr (außer sim), GPL-3.0 für firmware/avr/sim (simavr) und ESPHome-C++ (GPLv3-Runtime), CC BY-NC-SA 4.0 für hardware/mechanics; Zweitlizenz durch uns, Fremdbeiträge nur mit CLA. Umsetzung als eigener Change; offen: Copyright-Inhaber der Notice, Lizenz kb/notes.
+- 2026-12-10 Link-Rahmen binär (Jan delegiert, Agent entschieden): SOF|LEN|TYPE|SEQ|Payload|CRC8, Dekoder in Python für Logs/UI; Abweichung von D2 freigegeben. Verworfen: ASCII-Zeile (Parser größer, länger auf der Leitung).
 - 2026-12-10 Welle 3 freigegeben (Jan): Modul-Agenten für avr-firmware-v1.
 
 ## Entscheidungen (Agent)
@@ -36,7 +37,7 @@
 - 2026-12-10 OpenSpec `spec-driven`, Artefakte Deutsch, Tool-Integration Claude Code.
 
 - 2026-12-10 AVR-Firmware: ein Change `avr-firmware-v1` (8 Capabilities), Code unter `firmware/avr/app/`; Sim-Ausbau als Tasks im Change `avr-simulator`, Lizenz eigener Change. Verworfen: ein Change je Modul (Querbezüge Link/UI/Regler zu eng).
-- 2026-12-10 Link: ESP ist Master, AVR weckt über PB1 und antwortet nur; CRC8 + Sequenznummer; Zeilenformat nach D2 bleibt (Festlegung), binärer Rahmen nur nach Jans Ja (`kb/notes/link-protokoll.md`). F_CPU ≤ 4 MHz (169PV unter 2,7 V). Verworfen: UART-Wake des H2, Manchester, 8 MHz.
+- 2026-12-10 Link: ESP ist Master, AVR weckt über PB1 und antwortet nur; CRC8 + Sequenznummer; Rahmenformat siehe Eintrag „Link-Rahmen binär“. F_CPU ≤ 4 MHz (169PV unter 2,7 V). Verworfen: UART-Wake des H2, Manchester, 8 MHz.
 - 2026-12-10 Regler: Stufe 1 ereignisgesteuerter Schrittregler mit Totband und Sperrzeit, Stufe 2 lernt Öffnungspunkt, Haltestellung je Bereich, Totzeit, NTC-Versatz (`kb/notes/ventilregelung-lernend.md`). Verworfen: PID als Kern, MPC/Kalman, Auf/Zu-Takten, feste %-Schwellen.
 - 2026-12-10 Rückfallebene: Arten `halten`/`sollwert`/`minimum`, per Link setzbar, persistent.
 - 2026-12-10 Spec-Szenarien v1: ein YAML je Spec-Scenario unter `firmware/avr/sim/scenarios/v1/<capability>/`, je Firmware (comet, app) ein Testfall; dl8dtl-Lücken als xfail mit Grund; Werte je Firmware als Variante `{comet: …, app: …}`, offener app-Wert (`null`) → skip; fehlende Gegenstellen (ESP-Fake, Neustart mit EEPROM, Build-Varianten, Raummodell) → skip. Verworfen: app-Werte von dl8dtl übernehmen (Scheinfestlegung), Szenarien nur gegen app (keine Referenz).
@@ -66,7 +67,6 @@
 
 ## Offen
 - local-ui: Darstellung von Adaptionsfehler, Blockade, Fenster offen (LCD hat kein Fenstersymbol) und Funkausfall festlegen; die v1-Szenarien haben dort Platzhalter (`app: null`).
-- Jan: Link-Rahmen binär (SOF|LEN|TYPE|SEQ|Payload|CRC8, kleiner) statt Zeilenprotokoll D2? Bis dahin ASCII-Zeilen mit CRC8.
 - Prüfstand: Motorstrom-Anstieg bei Ventilkontakt, Impulse je mm Hub (Regelauflösung).
 - PCB-Start blockiert nicht auf Comet-Messwerten (Jan, 2026-12-10): Prozessor-, Versorgungs- und Sensorteil sind ohne Comet entwerfbar. Kontaktierung zum Comet offen (Mini-USB-Stecker oder Federkontakte auf Pins/Pads) → erst nach Vermessung.
 - Adapter bekommt einen externen Sensor (Art/Zweck offen).
