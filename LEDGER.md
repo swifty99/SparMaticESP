@@ -1,7 +1,7 @@
 # Ledger — Entscheidungen & offene Punkte
 
 ## Festlegungen (Jan, 2026-12-10)
-- Funk: ESP32-C6 (C5 als Alternative), Thread und/oder Zigbee.
+- Funk: Thread und/oder Zigbee (MCU siehe Nachtrag: H2).
 - Versorgung bleibt 2×AA → Ultra-Deep-Sleep; deshalb eigene Adapterplatine.
 - Der ESP flasht den AVR (ISP) — Kernfunktion.
 - Repo öffentlich: alles zum Nachbauen. PCB-Entwicklung privat in `PCB-dev`; nur Ergebnis (Schaltplan, Fertigungsdaten) wird hier veröffentlicht.
@@ -25,8 +25,8 @@
 6. `adapter-hw-requirements` → PCB-dev; `mechanics`.
 7. Feldtest, Nachbauanleitung, Release.
 
-## Vorschlag, Entscheidung Jan
-- Funk-MCU: ESP32-H2 (Fallback C6, C5 raus), Thread als Sleepy End Device, Auto-Light-Sleep statt Deep Sleep (Deep Sleep = Rejoin 12–45 s pro Wake). Buck-Boost nötig (alle ESP 3,0–3,6 V), AVR + ESP an gemeinsamer 3,3-V-Schiene. Zigbee: kein climate, kein OTA → Thread. → `kb/notes/esp32-funk-und-schlaf.md`
+## Festlegungen (Jan, 2026-12-10, Nachtrag)
+- Funk-MCU: ESP32-H2 (Fallback C6, C5 raus); H2-Devkit vorhanden. Thread als Sleepy End Device, Auto-Light-Sleep statt Deep Sleep (Deep Sleep = Rejoin 12–45 s pro Wake). Buck-Boost nötig (alle ESP 3,0–3,6 V), AVR + ESP an gemeinsamer 3,3-V-Schiene. Zigbee: kein climate, kein OTA → Thread. → `kb/notes/esp32-funk-und-schlaf.md`
 
 ## Offen
 - Comet-Revision 2026: ATmega169 plausibel, nicht belegt → 1 Gerät kaufen, Chip/Label fotografieren, Signatur/Fuses/Lock lesen (Original-FW ist gelockt, kein Backup möglich). → `kb/notes/comet-aktuelle-revision.md`
