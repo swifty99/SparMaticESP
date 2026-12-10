@@ -1,0 +1,104 @@
+# Einzige Parameterquelle der AVR-Firmware (Spec firmware-config, design F4).
+# Eintrag: {v: Wert, unit: Einheit, st: Status, src: Quelle, rt: true = per Link änderbar + EEPROM}
+# Status: dl8dtl (Referenzwert aus dl8dtl/sparmatic, PD), kb (belegt in kb/), vorläufig (Platzhalter,
+# Jan setzt oder Messung am Comet ersetzt ihn), hw (Datenblatt/Register).
+# Einheiten: °C und K werden ×100 als Ganzzahl erzeugt (1/100 °C); alle anderen unverändert.
+# Pins: Port-Buchstabe + Bit, z. B. PE7.
+
+system:
+  f_cpu:            {v: 4000000, unit: Hz, st: kb, src: "kb/notes/link-protokoll.md (169PV ≤ ~4,9 MHz bei 2,0 V)"}
+  clkpr_div_log2:   {v: 1, unit: "", st: hw, src: "8 MHz RC / 2 = f_cpu"}
+  tick_hz:          {v: 4, unit: Hz, st: dl8dtl, src: "Timer2 32768/32/256"}
+  fw_version:       {v: 1, unit: "", st: hw, src: "Firmwareversion, bei jedem Release erhöhen"}
+  ee_layout:        {v: 1, unit: "", st: hw, src: "EEPROM-Layout-Version"}
+  commissioning_build: {v: 1, unit: bool, st: vorläufig, src: "Inbetriebnahme im Image (Flash sparen: 0)"}
+
+pins:
+  motor_open:   PE7     # kb: firmware/avr/sim/README.md
+  motor_close:  PE6
+  reflex_led:   PE2
+  reflex_in:    PE1     # LEDGER offen: PE1 oder PE3 → messen
+  batt_remove:  PE0     # kb/notes/sparmatic-hardware.md: E0 oder E5 je Revision → messen
+  key_menu:     PB4
+  key_time:     PB5
+  key_ok:       PB6
+  enc_a:        PB7
+  enc_b:        PB0
+  ntc_on:       PF3
+  link_wake:    PB1     # B-014: nur Open Drain
+  link_rx:      PB2
+  link_tx:      PB3
+
+adc:
+  ch_reflex:    {v: 0, unit: ch, st: kb, src: "sim/src/analog.c"}
+  ch_ntc:       {v: 1, unit: ch, st: kb, src: "sim/src/analog.c"}
+  ch_motor_i:   {v: 2, unit: ch, st: kb, src: "sim/src/analog.c"}
+  ch_ntc_top:   {v: 3, unit: ch, st: kb, src: "sim/src/analog.c"}
+  ntc_r25:      {v: 10000, unit: Ohm, st: vorläufig, src: "sim-Modell, Messung offen"}
+  ntc_beta:     {v: 3950, unit: K_raw, st: vorläufig, src: "sim-Modell, Messung offen"}
+  ntc_r1:       {v: 10000, unit: Ohm, st: vorläufig, src: "sim-Modell, Messung offen"}
+  bandgap_mv:   {v: 1100, unit: mV, st: hw, src: "ATmega169P Datenblatt, Bandgap nominal"}
+
+motor:
+  adapt_max_flanks:    {v: 400, unit: Flanken, st: dl8dtl, src: "comet.c MaxAdaptWay"}
+  adapt_idle_flanks:   {v: 20, unit: Flanken, st: dl8dtl, src: "Leerlaufstrom bei 20 Impulsen"}
+  contact_delta_adc:   {v: 10, unit: ADC, st: dl8dtl, src: "Ventilkontakt +10 ADC-Counts"}
+  flank_timeout_ms:    {v: 500, unit: ms, st: vorläufig, src: "Blockade: keine Flanke seit"}
+  block_adc:           {v: 200, unit: ADC, st: vorläufig, src: "Blockadeschwelle Strom"}
+  pos_tolerance:       {v: 2, unit: Flanken, st: vorläufig, src: ""}
+  readapt_days:        {v: 7, unit: d, st: vorläufig, src: "0 = aus", rt: true}
+  protect_days:        {v: 7, unit: d, st: vorläufig, src: "Ventilschutz, 0 = aus", rt: true}
+  safe_pos_pct:        {v: 50, unit: "%", st: vorläufig, src: "Stellung bei Batterie leer"}
+
+ctl:
+  meas_interval_s:     {v: 60, unit: s, st: vorläufig, src: ""}
+  ntc_filter_len:      {v: 4, unit: n, st: vorläufig, src: "kb/notes/ventilregelung-lernend.md"}
+  ntc_bias:            {v: 0, unit: K, st: vorläufig, src: "Stufe-1-Versatz", rt: true}
+  ext_timeout_s:       {v: 1800, unit: s, st: vorläufig, src: "Gültigkeit externer Ist-Wert", rt: true}
+  deadband_low:        {v: 0.2, unit: K, st: vorläufig, src: "", rt: true}
+  deadband_high:       {v: 0.4, unit: K, st: vorläufig, src: "oben breiter wegen NTC am Heizkörper", rt: true}
+  min_step_flanks:     {v: 4, unit: Flanken, st: vorläufig, src: ""}
+  step_gain:           {v: 10, unit: Flanken_pro_K, st: vorläufig, src: ""}
+  lockout_s:           {v: 900, unit: s, st: vorläufig, src: "Sperrzeit nach Fahrt", rt: true}
+  reverse_lockout_s:   {v: 1800, unit: s, st: vorläufig, src: "Sperrzeit Richtungswechsel"}
+  open_point_default:  {v: 60, unit: "%", st: vorläufig, src: "Anteil Hub ab zu bis Öffnungsbeginn"}
+  window_drop:         {v: 1.0, unit: K, st: vorläufig, src: "", rt: true}
+  window_drop_s:       {v: 300, unit: s, st: vorläufig, src: "", rt: true}
+  window_lockout_s:    {v: 900, unit: s, st: vorläufig, src: "", rt: true}
+  window_enable:       {v: 1, unit: bool, st: vorläufig, src: "", rt: true}
+  frost_temp:          {v: 6.0, unit: °C, st: vorläufig, src: "", rt: true}
+  ventil_timeout_s:    {v: 3600, unit: s, st: vorläufig, src: "Modus ventil → sollwert", rt: true}
+  learn_enable:        {v: 1, unit: bool, st: vorläufig, src: "", rt: true}
+  learn_alpha_shift:   {v: 3, unit: log2, st: vorläufig, src: "EMA 1/8"}
+  learn_bins:          {v: 4, unit: n, st: vorläufig, src: "Bereiche Außentemperatur"}
+  ee_write_min_s:      {v: 86400, unit: s, st: vorläufig, src: "EEPROM-Schutz"}
+
+ui:
+  target_min:          {v: 5.0, unit: °C, st: vorläufig, src: "", rt: true}
+  target_max:          {v: 30.0, unit: °C, st: vorläufig, src: "", rt: true}
+  target_step:         {v: 0.5, unit: K, st: vorläufig, src: ""}
+  target_default:      {v: 20.0, unit: °C, st: vorläufig, src: ""}
+  show_s:              {v: 4, unit: s, st: vorläufig, src: "Anzeigedauer Eingabe/TIME"}
+  key_debounce_ms:     {v: 30, unit: ms, st: vorläufig, src: ""}
+  inst_ok_ignore_ms:   {v: 300, unit: ms, st: dl8dtl, src: "kb/notes/avr-simulator.md"}
+
+power:
+  vbat_warn_mv:        {v: 2400, unit: mV, st: vorläufig, src: "", rt: true}
+  vbat_off_mv:         {v: 2100, unit: mV, st: vorläufig, src: ""}
+  vbat_interval_s:     {v: 3600, unit: s, st: vorläufig, src: ""}
+
+link:
+  baud:                {v: 9600, unit: Bd, st: kb, src: "D2; kb/notes/link-protokoll.md"}
+  crc8_poly:           {v: 7, unit: "", st: kb, src: "avr-libc _crc8_ccitt_update"}
+  wake_byte:           {v: 255, unit: "", st: kb, src: "kb/notes/link-protokoll.md (Entwurf)"}
+  wake_gap_us:         {v: 2000, unit: us, st: vorläufig, src: "messen"}
+  attn_timeout_ms:     {v: 200, unit: ms, st: vorläufig, src: "messen"}
+  line_max:            {v: 48, unit: B, st: vorläufig, src: "längste Zeile"}
+  osccal_interval_s:   {v: 3600, unit: s, st: vorläufig, src: "messen"}
+  fail_timeout_s:      {v: 1800, unit: s, st: vorläufig, src: "Link-Ausfall", rt: true}
+  proto_version:       {v: 1, unit: "", st: hw, src: ""}
+
+fallback:
+  kind:                {v: 0, unit: enum, st: vorläufig, src: "0 halten, 1 sollwert, 2 minimum (design F8)", rt: true}
+  target:              {v: 18.0, unit: °C, st: vorläufig, src: "", rt: true}
+  minimum:             {v: 12.0, unit: °C, st: vorläufig, src: "", rt: true}
