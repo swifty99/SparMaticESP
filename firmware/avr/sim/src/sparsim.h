@@ -30,6 +30,7 @@ struct model {
 	int pos;               /* aktuelle Position, 0 = ganz offen */
 	int sensor_pin;        /* Lichtschranken-Ausgang PEx (1 oder 3, revisionsabhängig) */
 	int trace_pins;        /* 1: jeden Pinwechsel loggen */
+	double tick;           /* s Wanduhr zwischen "<t> time"-Meldungen im Echtzeitmodus, 0 = aus */
 };
 extern struct model M;
 
@@ -43,6 +44,9 @@ void inputs_pin(char port, int bit, int level);
 void inputs_press(const char *key, double secs);
 void inputs_encoder(int steps);
 void lcd_init(void);
+void sleep_init(void);
+void sleep_wake_check(void);
+extern avr_cycle_count_t sleep_frozen_cycles;
 void lcd_dump(void);
 void esplink_init(void);
 void esplink_cmd(const char *line);

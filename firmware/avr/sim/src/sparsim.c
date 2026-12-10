@@ -7,6 +7,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <getopt.h>
+#include <poll.h>
+#include <time.h>
+#include <unistd.h>
 #include "sparsim.h"
 #include "sim_elf.h"
 #include "sim_gdb.h"
@@ -58,7 +61,7 @@ int model_set(const char *key, const char *val)
 		{ "i_free", &M.i_free }, { "i_stall", &M.i_stall }, { "pulse_hz", &M.pulse_hz },
 		{ "pos_max", NULL, &M.pos_max }, { "pos_contact", NULL, &M.pos_contact },
 		{ "pos", NULL, &M.pos }, { "sensor_pin", NULL, &M.sensor_pin },
-		{ "trace_pins", NULL, &M.trace_pins },
+		{ "trace_pins", NULL, &M.trace_pins }, { "tick", &M.tick },
 	};
 	for (size_t n = 0; n < sizeof t / sizeof *t; n++) {
 		if (strcmp(key, t[n].k))
@@ -101,29 +104,107 @@ static void sleep_fast(avr_t *a, avr_cycle_count_t how_long)
 	slept += how_long;
 }
 
-/* Simuliert bis zur absoluten Zeit t; 0 = CPU läuft weiter, 1 = beendet/abgestürzt. */
-static int run_until(double t)
+static double wall(void)
 {
-	while (sim_time() < t) {
+	struct timespec ts;
+	clock_gettime(CLOCK_MONOTONIC, &ts);
+	return ts.tv_sec + ts.tv_nsec * 1e-9;
+}
+
+/* Stoppmarke: ein SLEEP springt höchstens bis zur Zielzeit, nicht darüber hinaus. */
+static avr_cycle_count_t stop_mark(avr_t *a, avr_cycle_count_t when, void *p)
+{
+	(void)a; (void)when; (void)p;
+	return 0;
+}
+
+/* Simuliert bis zur absoluten Zeit t, höchstens bis zur Wanduhrzeit wall_end (0 = ohne);
+ * 0 = CPU läuft weiter, 1 = beendet/abgestürzt. */
+static int run_until(double t, double wall_end)
+{
+	avr_cycle_count_t target = t < 1e12 ? (avr_cycle_count_t)(t * avr->frequency + 0.5) : ~0ull;
+	avr_cycle_timer_cancel(avr, stop_mark, NULL);
+	if (target != ~0ull && target > avr->cycle)
+		avr_cycle_timer_register(avr, target - avr->cycle, stop_mark, NULL);
+	for (unsigned n = 1; avr->cycle < target; n++) {
 		int state = avr_run(avr);
+		sleep_wake_check();
 		if (state == cpu_Done || state == cpu_Crashed) {
 			emit("%.6f cpu %s pc=%04x", sim_time(), state == cpu_Done ? "done" : "crashed", avr->pc);
 			return 1;
 		}
+		if (wall_end && !(n & 1023) && wall() > wall_end)
+			break;
 	}
+	avr_cycle_timer_cancel(avr, stop_mark, NULL);
 	return 0;
 }
 
-static void command_loop(void)
+/* Echtzeitmodus: Simulationszeit = t0_sim + (Wanduhr - t0_wall) × factor (0 = so schnell wie möglich). */
+#define RT_SLICE 0.01 /* s Wanduhr pro Rechenscheibe: so schnell werden Befehle im Lauf angenommen */
+static struct {
+	int on, paused;
+	double factor, t0_sim, t0_wall, stop_at, next_tick;
+} rt = { .stop_at = 1e300 };
+
+static void rt_anchor(void)
 {
-	char line[256];
-	while (fgets(line, sizeof line, stdin)) {
-		char cmd[32] = "", a[64] = "", b[64] = "";
-		if (sscanf(line, "%31s %63s %63s", cmd, a, b) < 1 || cmd[0] == '#')
-			continue;
+	rt.t0_sim = sim_time();
+	rt.t0_wall = wall();
+}
+
+/* Eine Scheibe Echtzeit; -1 = CPU beendet, 0 = Zielzeit erreicht, 1 = im Rückstand. */
+static int rt_step(void)
+{
+	double now = wall();
+	double target = rt.factor > 0 ? rt.t0_sim + (now - rt.t0_wall) * rt.factor : 1e300;
+	if (target > rt.stop_at)
+		target = rt.stop_at;
+	if (sim_time() < target && run_until(target, now + RT_SLICE))
+		return -1;
+	if (M.tick > 0 && now >= rt.next_tick) {
+		emit("%.6f time", sim_time());
+		rt.next_tick = now + M.tick;
+	}
+	if (sim_time() >= rt.stop_at) {
+		rt.paused = 1;
+		rt.stop_at = 1e300;
+		emit("%.6f paused", sim_time());
+	}
+	return sim_time() < target;
+}
+
+/* Ein Befehl; 1 = Ende (quit oder CPU beendet). */
+static int command(const char *line)
+{
+	char cmd[32] = "", a[64] = "", b[64] = "";
+	if (sscanf(line, "%31s %63s %63s", cmd, a, b) < 1 || cmd[0] == '#')
+		return 0;
+	{ /* Block hält die Einrückung des früheren Schleifenrumpfs (kleiner Diff) */
 		if (!strcmp(cmd, "run")) {
-			if (run_until(sim_time() + strtod(a, NULL)))
-				break;
+			if (rt.on) {
+				rt.stop_at = sim_time() + strtod(a, NULL);
+				rt.paused = 0;
+				rt_anchor();
+			} else if (run_until(sim_time() + strtod(a, NULL), 0)) {
+				return 1;
+			}
+		} else if (!strcmp(cmd, "realtime")) {
+			if (!strcmp(a, "off")) {
+				rt.on = 0;
+			} else if (!strcmp(a, "max") || strtod(a, NULL) > 0) {
+				rt.on = 1;
+				rt.factor = strcmp(a, "max") ? strtod(a, NULL) : 0;
+				rt_anchor();
+			} else {
+				emit("err Faktor %s", a);
+				return 0;
+			}
+		} else if (!strcmp(cmd, "pause")) {
+			rt.paused = 1;
+		} else if (!strcmp(cmd, "resume")) {
+			rt.paused = 0;
+			rt_anchor();
 		} else if (!strcmp(cmd, "set")) {
 			if (model_set(a, b))
 				emit("err unbekannter Parameter %s", a);
@@ -142,30 +223,64 @@ static void command_loop(void)
 				snprintf(hex + 3 * i, 4, " %02x", avr->data[addr + i]);
 			emit("%.6f peek 0x%03x%s", sim_time(), addr, hex);
 		} else if (!strcmp(cmd, "stats")) {
-			emit("%.6f stats cycles=%llu slept=%llu", sim_time(),
-			     (unsigned long long)avr->cycle, (unsigned long long)slept);
+			emit("%.6f stats cycles=%llu slept=%llu frozen=%llu", sim_time(),
+			     (unsigned long long)avr->cycle, (unsigned long long)slept,
+			     (unsigned long long)sleep_frozen_cycles);
 		} else if (!strcmp(cmd, "pos")) {
 			emit("%.6f pos %d", sim_time(), M.pos);
 		} else if (!strcmp(cmd, "esp")) {
 			esplink_cmd(line);
 		} else if (!strcmp(cmd, "quit")) {
-			break;
+			return 1;
 		} else {
 			emit("err unbekannter Befehl %s", cmd);
-			continue;
+			return 0;
 		}
-		emit("ok %.6f", sim_time());
+	}
+	emit("ok %.6f", sim_time());
+	return 0;
+}
+
+/* Liest Befehle zeilenweise (poll statt stdio-Puffer), damit sie auch im Echtzeitlauf ankommen. */
+static void command_loop(void)
+{
+	char buf[4096];
+	size_t len = 0;
+	int behind = 0;
+	for (;;) {
+		char *nl;
+		while ((nl = memchr(buf, '\n', len))) {
+			*nl = 0;
+			if (command(buf))
+				return;
+			len -= nl + 1 - buf;
+			memmove(buf, nl + 1, len);
+		}
+		if (len == sizeof buf)
+			len = 0; /* überlange Zeile verwerfen */
+		int running = rt.on && !rt.paused;
+		struct pollfd pfd = { .fd = 0, .events = POLLIN };
+		int ready = poll(&pfd, 1, !running ? -1 : behind ? 0 : (int)(RT_SLICE * 1000));
+		if (ready > 0) {
+			ssize_t k = read(0, buf + len, sizeof buf - len);
+			if (k <= 0)
+				return;
+			len += k;
+		}
+		if (running && (behind = rt_step()) < 0)
+			return;
 	}
 }
 
 static void usage(const char *argv0)
 {
 	fprintf(stderr,
-	        "usage: %s [-f F_CPU] [-t sekunden | -i] [-g gdb-port] [-s key=wert]... firmware.elf\n"
+	        "usage: %s [-f F_CPU] [-t sekunden | -i] [-r faktor|max] [-g gdb-port] [-s key=wert]... firmware.elf\n"
 	        "  -f  CPU-Takt in Hz (Default 1000000)\n"
 	        "  -t  Simulationszeit, danach Ende (Default: endlos)\n"
 	        "  -i  Befehle von stdin (run/set/press/enc/pin/esp/lcd/pos/peek/stats/quit)\n"
 	        "  -g  GDB-Server, CPU startet angehalten\n"
+	        "  -r  Echtzeit ab Start: Faktor (1 = Wanduhr) oder max, impliziert -i\n"
 	        "  -s  Modellparameter setzen, z. B. -s temp=18 -s trace_pins=1\n", argv0);
 	exit(2);
 }
@@ -178,12 +293,14 @@ int main(int argc, char **argv)
 	char *sets[32];
 	int nsets = 0;
 	int opt;
-	while ((opt = getopt(argc, argv, "f:t:g:is:")) != -1) {
+	const char *rt_arg = NULL;
+	while ((opt = getopt(argc, argv, "f:t:g:ir:s:")) != -1) {
 		switch (opt) {
 		case 'f': f_cpu = strtoul(optarg, NULL, 0); break;
 		case 't': t_end = strtod(optarg, NULL); break;
 		case 'g': gdb_port = atoi(optarg); break;
 		case 'i': interactive = 1; break;
+		case 'r': rt_arg = optarg; interactive = 1; break;
 		case 's': if (nsets < 32) sets[nsets++] = optarg; break;
 		default: usage(argv[0]);
 		}
@@ -235,11 +352,18 @@ int main(int argc, char **argv)
 	} else {
 		avr->sleep = sleep_fast;
 	}
+	sleep_init();
+
+	if (rt_arg) {
+		rt.on = 1;
+		rt.factor = strcmp(rt_arg, "max") ? strtod(rt_arg, NULL) : 0;
+		rt_anchor();
+	}
 
 	if (interactive)
 		command_loop();
 	else
-		run_until(t_end > 0 ? t_end : 1e300);
+		run_until(t_end > 0 ? t_end : 1e300, 0);
 	avr_terminate(avr);
 	return 0;
 }

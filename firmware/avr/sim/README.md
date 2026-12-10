@@ -4,10 +4,11 @@ Unverändertes ATmega169P-Image in simavr plus Modelle der Comet-Peripherie. GPL
 
 ```sh
 ./fetch.sh        # simavr + dl8dtl nach ext/ (fester Commit)
-make              # build/sparsim, build/fw/{comet,blink}.elf
+make              # build/sparsim, build/fw/{comet,blink,psave}.elf
 make test         # alle Szenarien (uv run pytest)
 uv run python -m runner.scenario scenarios/comet-adaption.yaml   # Szenario mit Log
 ./build/sparsim -f 8000000 -g 1234 build/fw/comet.elf             # GDB: avr-gdb, target remote :1234
+./build/sparsim -f 8000000 -r 1 build/fw/comet.elf                # Echtzeit, Befehle von stdin
 ```
 
 ## Modelle (`src/`)
@@ -18,12 +19,18 @@ uv run python -m runner.scenario scenarios/comet-adaption.yaml   # Szenario mit 
 | `inputs.c` | PB4 MENU, PB5 TIME, PB6 OK, PB7/PB0 Drehgeber, PE0 Batterie | extern getriebene Pins |
 | `esplink.c` | PB1, PB2, PB3, RESET | Link-Leitungen und ESP-Seite: PB1/PB2 Wired-AND mit Pull-up und RC-Anstieg, PB3 push-pull, Schwellen ESP (3,3 V) und AVR (VBAT), RESET-Halten; `fault` bei B-014 und Treiberkonflikt |
 | `lcd.c` | LCDDR0–19, LCD_vect | Rohbild bei Änderung, Start-of-Frame-Interrupt |
+| `sleep.c` | SMCR, ASSR | Schlafmodi: Timer0/1, ADC, Timer2 stehen je nach SM-Modus (simavr lässt sonst alle laufen) |
 
 Parameter in `struct model` (`sparsim.c`), per `-s key=wert` oder `set key wert`. Mit „vorläufig“ markierte Werte sind geschätzt, Messung am Comet steht aus.
 
 ## Protokoll (`sparsim -i`)
-Befehle: `run <s>`, `set <key> <wert>`, `press <menu|time|ok> [s]`, `enc <rasten>`, `pin P<port><bit> <0|1>`, `esp …`, `lcd`, `pos`, `peek <addr> [n]`, `stats`, `quit`. Jeder Befehl endet mit `ok <t>`.
-Ereignisse: `<t> motor <open|close|stop> pos=<n>`, `<t> lcd <40 hex>`, `<t> key …`, `<t> pin Pxn=v` (mit `trace_pins=1`), `<t> fault link …`, `<t> cpu done|crashed`.
+Befehle: `run <s>`, `set <key> <wert>`, `press <menu|time|ok> [s]`, `enc <rasten>`, `pin P<port><bit> <0|1>`, `lcd`, `pos`, `peek <addr> [n]`, `stats`, `esp …`, `realtime <faktor>|max|off`, `pause`, `resume`, `quit`. Jeder Befehl endet mit `ok <t>`, Fehler mit `err …`. stdin ist zeilenweise, EOF beendet.
+Ereignisse: `<t> motor <open|close|stop> pos=<n>`, `<t> lcd <40 hex>`, `<t> key …`, `<t> pin Pxn=v` (mit `trace_pins=1`), `<t> time` (Echtzeit, alle `tick` s Wanduhr), `<t> paused`, `<t> fault link …`, `<t> cpu done|crashed`.
+
+Zwei Betriebsarten:
+- Schritt (Default, `realtime off`): Zeit steht, `run <s>` rechnet so schnell wie möglich und antwortet nach Ablauf. Für Szenarien.
+- Echtzeit (`realtime <f>`, `-r <f>`): Simulationszeit = Wanduhr × f (`max` = so schnell wie möglich), läuft ohne Befehl weiter; Ereignisse kommen laufend. Jeder Befehl wird sofort angenommen und mit `ok <t>` beantwortet. `pause`/`resume` halten an und setzen fort; `run <s>` läuft ab jetzt s Sekunden und pausiert dann (`<t> paused`). Faktorwechsel ändert den Pausenzustand nicht.
+
 
 ESP-Seite (`[t]` = absolute Simulationszeit, ohne = jetzt; zyklengenau geplant, also vor dem `run` senden):
 `esp pull|release PB1|PB2 [t]`, `esp bits PB1|PB2 <bitdauer_s> <01…> [t]` (0 = low ziehen, 1 = freigeben, ≤ 255 Zeichen je Zeile), `esp reset 0|1 [t]` (1 = AVR im Reset), `esp state`.

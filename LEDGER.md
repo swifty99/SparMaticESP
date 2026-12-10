@@ -56,7 +56,7 @@
 - Link-Protokoll gehört in die erste Firmware-Version.
 - Code und Daten getrennt: alle Parameter in einer Konfigurationsdatei, nie als Werte im Code.
 - Inbetriebnahme-Firmware/-Modus: alle Hardware-Elemente testbar (u. a. jedes LCD-Segment, später per Webcam prüfbar); vorher im Simulator.
-- sparsim bekommt Echtzeitmodus für die UI-Simulation; Timer0-Bremse lösen.
+- sparsim bekommt Echtzeitmodus für die UI-Simulation; Timer0-Bremse lösen. Erledigt 2026-12-10: Schlafmodi nach SMCR ohne simavr-Patch (dl8dtl ≈ 16 000× statt 20× Echtzeit), `realtime`/`pause`/`resume` im Zeilenprotokoll.
 - Parallelität: 4–6 Agenten.
 - Funk-MCU: ESP32-H2 (Fallback C6, C5 raus); H2-Devkit vorhanden. Thread als Sleepy End Device, Auto-Light-Sleep statt Deep Sleep (Deep Sleep = Rejoin 12–45 s pro Wake). Buck-Boost nötig (alle ESP 3,0–3,6 V), AVR + ESP an gemeinsamer 3,3-V-Schiene. Zigbee: kein climate, kein OTA → Thread. → `kb/notes/esp32-funk-und-schlaf.md`
 
@@ -64,7 +64,6 @@
 - Jan: Link-Rahmen binär (SOF|LEN|TYPE|SEQ|Payload|CRC8, kleiner) statt Zeilenprotokoll D2? Bis dahin ASCII-Zeilen mit CRC8.
 - Jan: Lizenz laut `kb/notes/lizenz.md` — PolyForm NC für firmware/avr, GPL-3.0 für sim (simavr) und ESPHome-C++ (GPLv3-Runtime, NC unvereinbar), CC BY-NC-SA für hardware/mechanics; Zweitlizenz braucht CLA für Fremdbeiträge.
 - Prüfstand: Motorstrom-Anstieg bei Ventilkontakt, Impulse je mm Hub (Regelauflösung).
-- Simulator-Tempo: simavr lässt Timer0/1 im Power-Save laufen; mit dl8dtl nur ≈ 18× Echtzeit. Abhilfe: Power-Save in simavr nachbilden (Timer0/1 anhalten) — erst wenn lange Szenarien (Tage/Wochen) nötig sind.
 - PCB-Start blockiert nicht auf Comet-Messwerten (Jan, 2026-12-10): Prozessor-, Versorgungs- und Sensorteil sind ohne Comet entwerfbar. Kontaktierung zum Comet offen (Mini-USB-Stecker oder Federkontakte auf Pins/Pads) → erst nach Vermessung.
 - Adapter bekommt einen externen Sensor (Art/Zweck offen).
 - Comet-Revision 2026: ATmega169 plausibel, nicht belegt → 1 Gerät kaufen, Chip/Label fotografieren, Signatur/Fuses/Lock lesen (Original-FW ist gelockt, kein Backup möglich). → `kb/notes/comet-aktuelle-revision.md`

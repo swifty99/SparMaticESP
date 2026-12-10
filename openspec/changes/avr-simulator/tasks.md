@@ -20,3 +20,9 @@
 ## 5. ESP-Link
 - [x] 5.1 Leitungsmodell PB1–PB3/RESET (`src/esplink.c`) + ESP-Fake-Basis `runner/espfake.py` (Pegel, Bitfolgen, UART 8N1); Test-Firmware `fw/linkecho`
 - [ ] 5.2 ESP-Fake spricht das Link-Protokoll (Wake, Nachrichten) — folgt aus `avr-esp-protocol`
+
+## 6. Schlafmodi und Echtzeit
+- [x] 6.1 Schlafmodi nach SMCR: Timer0/1 (und Timer2/ADC je Modus) stehen im Schlaf, ohne simavr-Patch; Test-Firmware `fw/psave`
+- [x] 6.2 Tempo dl8dtl vorher/nachher messen → `kb/notes/avr-simulator.md`
+- [x] 6.3 Echtzeitmodus: `realtime <faktor>|max|off`, `pause`, `resume`, Befehle während des Laufs (stdin poll); README
+- [x] 6.4 Tests: Power-Save/Idle, Echtzeit und Pause (pytest)
