@@ -27,7 +27,7 @@ Jede Nachricht SHALL eine Prüfsumme tragen; fehlerhafte Nachrichten MUST verwor
 - **THEN** wird sie verworfen und nach Timeout erneut gesendet
 
 ### Requirement: Buszugriff ohne Kollision
-Solange der ESP RESET aktiv hält, SHALL der AVR keine Leitung treiben. Im Betrieb MUST jede Leitung genau einen Treiber haben; ein stromloser ESP MUST den AVR weder im Reset halten noch über die Leitungen versorgen.
+Solange der ESP RESET aktiv hält, SHALL der AVR keine Leitung treiben. Der ESP MUST Leitungen zum AVR (PB1, PB2, RESET) ausschließlich low ziehen oder freigeben (Open Drain), nie aktiv high treiben, weil der AVR an VBAT liegt. Im Betrieb MUST jede Leitung genau einen Treiber haben; ein stromloser ESP MUST den AVR weder im Reset halten noch über die Leitungen versorgen.
 
 #### Scenario: ESP stromlos
 - **WHEN** der ESP keine Versorgung hat

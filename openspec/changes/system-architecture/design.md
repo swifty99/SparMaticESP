@@ -38,12 +38,16 @@ AVR behält komplette Aktorik und den Regelkreis; ESP ist Funkbrücke + Programm
 - AVR-Hex wird beim ESPHome-Build ins ESP-Image eingebettet. ESP-OTA bringt so automatisch die passende AVR-Version; Flashen nach Versionsvergleich, ausgelöst per HA-Button.
 - Verworfen: HW-SPI des H2 (Teiler nicht tief genug für Erstkontakt). STK500 über TCP (nur Entwicklerkomfort, kein Nutzer-Update). Hex per HTTP laden (braucht Server). AVR-Bootloader (16 KB knapp, ISP ist ohnehin da). JTAG (keine Implementierung, belegt PF4–7).
 
-### D4 Eine 3,3-V-Schiene für alles
-Firmware-Sicht auf die von Jan bestätigte Versorgung; Umsetzung und Bauteile liegen bei PCB-dev.
-- Adapter sitzt zwischen Batterien und Comet-Platine: 2×AA → Buck-Boost → 3,3 V für AVR, Motor, LCD und ESP.
-- Batteriespannung misst der ESP vor dem Wandler (geschalteter Teiler). Entnahme-Erkennung kommt an PE0 an (Schaltung: PCB-dev).
-- RESET über N-MOSFET mit Gate-Pulldown; Serienwiderstände in PB1–3.
-- Verworfen: getrennte Schienen (Pegelwandler nötig, Back-Powering, MISO erreicht V_IH des ESP nicht). ESP komplett abschalten (Thread-Rejoin bei jedem Einschalten).
+### D4 Getrennte Versorgung: Comet an VBAT, ESP an eigenem 3,3-V-Wandler
+Firmware-Sicht; Elektronik liegt bei PCB-dev (Änderung Jan 2026-12-10, ersetzt die gemeinsame Schiene).
+- Comet bleibt unverändert an 2×AA: AVR, LCD und Motor an VBAT (2,0–3,2 V). Der Adapter greift VBAT/GND nur ab und erzeugt 3,3 V für den ESP.
+- Kein Pegelwandler. Folgen für die Firmware:
+  - ESP → AVR (PB2, im ISP auch PB1/SCK und MOSI) nur Open Drain; High kommt über externe Pull-ups an VBAT. Der ESP darf diese Leitungen nie push-pull high treiben. Der UART-TX läuft im Open-Drain-Modus.
+  - AVR → ESP (PB3, PB1 als Wake) direkt. Unter VBAT ≈ 2,5 V ist der High-Pegel für den ESP nicht garantiert → Link dort unzuverlässig; der AVR warnt vorher und regelt danach autonom weiter.
+  - RESET Open Drain über N-MOSFET.
+- Batterie: AVR misst per Bandgap wie im Original, der ESP misst zusätzlich über einen schaltbaren Teiler. Entnahme erkennt der Comet selbst wie im Original.
+- ISP-Takt durch Pull-up-RC begrenzt; die Obergrenze wird am Prüfstand ermittelt.
+- Verworfen: gemeinsame 3,3-V-Schiene für alles (Eingriff in den Comet, Motor am Adapterwandler).
 
 ### D5 Thread-MTD mit Light Sleep
 - ESPHome `openthread` als Minimal/Sleepy End Device + `power_management` (Auto-Light-Sleep), Mindestversion ESPHome 2026.11. Native API über IPv6 → Climate-Entity, OTA, Logs. Wartungsmodus setzt Poll-Periode auf 0.
@@ -53,8 +57,8 @@ Firmware-Sicht auf die von Jan bestätigte Versorgung; Umsetzung und Bauteile li
 
 - [Thread-SED in ESPHome jung, Light-Sleep-Strom des H2 ungemessen] → Spike auf H2-Devkit mit µA-Messung (Task 2), bevor die Platine festgelegt wird; Fallback C6.
 - [Comet-Revision 2026 unbekannt, Original-FW gelockt, kein Backup] → ein Gerät, erst lesen, Fotos, dann entscheiden (Task 1).
-- [Motor an 3,3 V statt ~3,0 V: höhere Kraft/Strom, Endlagen-Schwellen der Originalwerte passen nicht] → Motorstrom an 3,3 V messen, Schwellen in AVR-FW kalibrieren.
-- [AVR-Bandgap misst nun die Schiene, nicht die Batterie] → Batteriespannung kommt vom ESP (D4).
+- [Link versagt bei niedriger VBAT (< ≈ 2,5 V)] → Batteriewarnung vorher, AVR regelt autonom (D1).
+- [Open-Drain + Pull-up begrenzt ISP- und UART-Flanken] → Takt am Prüfstand ermitteln.
 - [Lichtschranke PE1 oder PE3] → am Gerät messen (Task 1).
 - [Wake über UART verliert erstes Zeichen] → Präambel + Bereitschafts-Handshake (D2), im Spike prüfen (Task 3).
 

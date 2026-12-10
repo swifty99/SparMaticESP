@@ -6,21 +6,21 @@ Legt die Energieversorgung aus 2×AA, die Überwachung von Batteriespannung und 
 ## ADDED Requirements
 
 ### Requirement: Versorgung aus 2×AA
-Das Gerät SHALL ausschließlich aus zwei AA-Zellen versorgt werden und MUST über den gesamten nutzbaren Zellbereich (bis ca. 2,2 V Summenspannung) voll funktionsfähig bleiben, einschließlich Funk und Motorfahrt.
+Das Gerät SHALL ausschließlich aus zwei AA-Zellen versorgt werden; der Comet läuft direkt an VBAT, der ESP an einem eigenen 3,3-V-Wandler aus VBAT. Die Regelung am Gerät MUST über den gesamten nutzbaren Zellbereich funktionieren.
 
 #### Scenario: Fast leere Batterien
 - **WHEN** die Zellspannung auf 2,2 V gefallen ist
-- **THEN** funken ESP und fährt der Motor weiterhin zuverlässig
+- **THEN** fährt der Motor weiterhin zuverlässig und der Nutzer wurde vorher vor dem Ende der Funkverbindung gewarnt
 
 ### Requirement: Batteriespannung messbar
-Das System SHALL die ungeregelte Batteriespannung messen und an HA melden. Vor Erreichen der Abschaltgrenze MUST das Ventil in eine definierte Sicherheitsstellung fahren.
+Das System SHALL die Batteriespannung messen (AVR per Bandgap, ESP über Teiler) und an HA melden. Die Batteriewarnung MUST kommen, bevor VBAT die Grenze erreicht, unter der der Link zum ESP nicht mehr zuverlässig ist. Vor Erreichen der Abschaltgrenze MUST das Ventil in eine definierte Sicherheitsstellung fahren.
 
 #### Scenario: Batterie leer
 - **WHEN** die Batteriespannung die Abschaltgrenze erreicht
 - **THEN** fährt der AVR die Sicherheitsstellung an, meldet das und geht in den tiefsten Schlaf
 
 ### Requirement: Batterieentnahme erkennen
-Das System SHALL eine Batterieentnahme erkennen und dem AVR genug Energie lassen, um Zeit und Ventilposition im EEPROM zu sichern.
+Der AVR SHALL eine Batterieentnahme wie im Original selbst erkennen und Zeit und Ventilposition im EEPROM sichern.
 
 #### Scenario: Batteriewechsel
 - **WHEN** die Batterien entnommen werden
