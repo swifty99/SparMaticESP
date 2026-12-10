@@ -12,6 +12,7 @@
 
 - 2026-12-10 Architektur D1–D4 aus `openspec/changes/system-architecture/design.md` bestätigt (Rollen/Modi, Soft-UART PB2/PB3, Bit-Bang-ISP mit eingebetteter AVR-FW, gemeinsame 3,3-V-Schiene). D5 folgt der H2-Festlegung.
 - Referenz-Programmer: AVR Dragon (ISP + JTAG) für Task 1.3 (`avrdude -c dragon_isp`, langsamer Takt).
+- Flashen ohne Rückfrage erlaubt für Prüfstand-ESPs C6 fc:01:2c:f6:45:d0 und H2 10:51:db:62:f9:59 (nur diese MACs; vorher MAC am Port prüfen).
 
 ## Entscheidungen (Agent)
 - 2026-12-10 KB: mikrocontroller.net hat keine offene Lizenz (Autoren räumen nur dem Betreiber Rechte ein, siehe https://www.mikrocontroller.net/articles/Hilfe:Forum_Nutzungsbedingungen). → Vollkopie nur lokal in `kb/_mirror/` (gitignored), öffentlich eigene Faktennotizen mit Quellverweis. Verworfen: Vollkopie öffentlich (Urheberrecht), nur Linkliste (zu wenig Substanz).
