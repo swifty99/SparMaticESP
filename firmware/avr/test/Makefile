@@ -1,14 +1,19 @@
-# Host-Tests: jede test_*.c ist ein eigenes Programm. Quellen der Firmware-Logik
-# kommen über FW_SRC dazu, sobald sie existieren.
-CFLAGS  += -std=gnu11 -Wall -Wextra -Werror -g -I. -I../src
+# Host-Tests: jede test_*.c ist ein eigenes Programm gegen reine Logikdateien
+# aus ../app/src (kein hal/, kein avr/io.h). Welche Quellen ein Test braucht,
+# steht in test_<name>.mk als SRC_test_<name> := ctl_logic.c learn.c
+# Grund: Logik ohne Register testbar halten, je Modul eine .mk, keine Merge-Konflikte.
+APP     := ../app/src
+CFLAGS  += -std=gnu11 -Wall -Wextra -Werror -g -DHOST -I. -I$(APP)
 TESTS   := $(patsubst %.c,build/%,$(wildcard test_*.c))
-FW_SRC  :=
+
+-include $(wildcard test_*.mk)
 
 test: $(TESTS)
 	@for t in $(TESTS); do ./$$t || exit 1; done
 
-build/%: %.c check.h $(FW_SRC) | build
-	$(CC) $(CFLAGS) -o $@ $< $(FW_SRC)
+.SECONDEXPANSION:
+build/%: %.c check.h $$(addprefix $(APP)/,$$(SRC_%)) | build
+	$(CC) $(CFLAGS) -o $@ $< $(addprefix $(APP)/,$(SRC_$*))
 
 build:
 	mkdir -p $@
