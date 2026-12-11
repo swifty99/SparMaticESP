@@ -15,7 +15,7 @@
 ## 4. Szenarien und CI
 - [x] 4.1 Szenarioformat + Runner (beschleunigte Zeit), Daten getrennt in `firmware/avr/sim/scenarios/`
 - [x] 4.2 Host-Unit-Test-Gerüst `firmware/avr/test/`
-- [ ] 4.3 CI-Workflow (GitHub Actions) für Host-Tests + Szenarien
+- [x] 4.3 CI-Workflow (GitHub Actions) für Host-Tests + Szenarien
 
 ## 5. ESP-Link
 - [x] 5.1 Leitungsmodell PB1–PB3/RESET (`src/esplink.c`) + ESP-Fake-Basis `runner/espfake.py` (Pegel, Bitfolgen, UART 8N1); Test-Firmware `fw/linkecho`
